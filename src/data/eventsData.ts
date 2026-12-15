@@ -1,4 +1,5 @@
 import { EventShow, GalleryItem } from "../types/events";
+import { SITE_IMAGES } from "../utils/imageFallback";
 
 export const galleries: GalleryItem[] = [
   {
@@ -6,12 +7,13 @@ export const galleries: GalleryItem[] = [
     title: "Festa do Rosário e Folia de Reis",
     date: "06 de Janeiro / Outubro",
     location: "Sede Moçambique",
-    cover: "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=2000",
+    cover: SITE_IMAGES.festaRosario,
     description: "A principal festividade do calendário da congada, celebrando com profunda devoção Nossa Senhora do Rosário e São Benedito. A comunidade se une em orações, cortejos e cânticos ancestrais com as cores azul e rosa do Terno de Moçambique Estrela Guia, colorindo e emocionando as ruas do bairro São Jorge.",
     images: [
-      "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=2000",
-      "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=2000",
-      "https://images.unsplash.com/photo-1542601906960-daaa2303c990?q=80&w=2000"
+      SITE_IMAGES.festaRosario,
+      SITE_IMAGES.instrumentoTambores,
+      SITE_IMAGES.conscienciaNegra,
+      SITE_IMAGES.heroBanner
     ]
   },
   {
@@ -19,11 +21,12 @@ export const galleries: GalleryItem[] = [
     title: "Oficina de Percussão",
     date: "Todo Sábado",
     location: "Ponto de Cultura",
-    cover: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=2000",
+    cover: SITE_IMAGES.oficinaPercussao,
     description: "Um espaço pedagógico e cultural de transmissão oral de saberes musicais. Nossas oficinas promovem o aprendizado dos ritmos tradicionais, toques de caixas e do gungunar dos tambores, conectando crianças, jovens e adultos com a pulsação ancestral de nosso patrimônio.",
     images: [
-      "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=2000",
-      "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=2000"
+      SITE_IMAGES.oficinaPercussao,
+      SITE_IMAGES.projetoProMirim,
+      SITE_IMAGES.instrumentoTambores
     ]
   },
   {
@@ -31,11 +34,12 @@ export const galleries: GalleryItem[] = [
     title: "Consciência Negra",
     date: "Novembro",
     location: "Praça Tubal Vilela",
-    cover: "https://images.unsplash.com/photo-1542601906960-daaa2303c990?q=80&w=2000",
+    cover: SITE_IMAGES.conscienciaNegra,
     description: "Apresentações públicas, rodas de conversa e atos de celebração que exaltam a resistência espiritual e cultural da população negra. Realizamos manifestações que fortalecem a identidade afro-brasileira e defendem a igualdade social e o respeito em Uberlândia.",
     images: [
-      "https://images.unsplash.com/photo-1542601906960-daaa2303c990?q=80&w=2000",
-      "https://images.unsplash.com/photo-1493225255756-d9584f8606e9?q=80&w=2000"
+      SITE_IMAGES.conscienciaNegra,
+      SITE_IMAGES.festaRosario,
+      SITE_IMAGES.acaoSolidaria
     ]
   },
   {
@@ -43,11 +47,12 @@ export const galleries: GalleryItem[] = [
     title: "Ação Solidária Comunitária",
     date: "Dezembro",
     location: "Bairro São Jorge",
-    cover: "https://images.unsplash.com/photo-1493225255756-d9584f8606e9?q=80&w=2000",
+    cover: SITE_IMAGES.acaoSolidaria,
     description: "Nosso compromisso social direto com o bem-estar de nossa comunidade. Realizamos a distribuição recorrente de alimentos, kits de higiene e agasalhos para as famílias em situação de vulnerabilidade no entorno de nossa sede, promovendo auxílio urgente e afeto.",
     images: [
-      "https://images.unsplash.com/photo-1493225255756-d9584f8606e9?q=80&w=2000",
-      "https://images.unsplash.com/photo-1514525253344-f814d07295bf?q=80&w=2000"
+      SITE_IMAGES.acaoSolidaria,
+      SITE_IMAGES.projetoMaosAmigas,
+      SITE_IMAGES.projetoOficinas
     ]
   },
   {
@@ -55,11 +60,12 @@ export const galleries: GalleryItem[] = [
     title: "Ensaio Geral do Terno",
     date: "Setembro",
     location: "Rua do Dólar, 290",
-    cover: "https://images.unsplash.com/photo-1514525253344-f814d07295bf?q=80&w=2000",
+    cover: SITE_IMAGES.ensaioPercussao,
     description: "O momento sagrado em que todos os membros do Terno se encontram para alinhar o compasso dos tambores, afinar os cantos e ensaiar a marcha pelas ruas. Sob as orientações dos capitães, o ensaio geral prepara o espírito e a técnica da comunidade.",
     images: [
-      "https://images.unsplash.com/photo-1514525253344-f814d07295bf?q=80&w=2000",
-      "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=2000"
+      SITE_IMAGES.ensaioPercussao,
+      SITE_IMAGES.instrumentoTambores,
+      SITE_IMAGES.festaRosario
     ]
   },
   {
@@ -67,13 +73,12 @@ export const galleries: GalleryItem[] = [
     title: "Roda de Capoeira",
     date: "Finais de Semana",
     location: "Ponto de Cultura",
-    cover: "https://i.postimg.cc/BQ6s5pQ4/Whats-App-Image-2026-05-12-at-09-18-41-3.jpg",
+    cover: SITE_IMAGES.rodaCapoeira,
     description: "Excelente exemplo de integração física, de defesa histórica e de ritmo. Preservando a capoeira como símbolo de resistência na periferia, ensinamos técnicas corporais, canto, instrumentalização (berimbau, atabaque, pandeiro) e socialização reflexiva.",
     images: [
-      "https://i.postimg.cc/BQ6s5pQ4/Whats-App-Image-2026-05-12-at-09-18-41-3.jpg",
-      "https://i.postimg.cc/15tP0B5S/Whats-App-Image-2026-05-12-at-09-18-39-2.jpg",
-      "https://i.postimg.cc/9FMVPbFV/Whats-App-Image-2026-05-12-at-09-18-38-2.jpg",
-      "https://i.postimg.cc/jdgxB9kW/Whats-App-Image-2026-05-12-at-09-18-36-1.jpg"
+      SITE_IMAGES.rodaCapoeira,
+      SITE_IMAGES.projetoProMirim,
+      SITE_IMAGES.conscienciaNegra
     ]
   },
   {
@@ -81,22 +86,15 @@ export const galleries: GalleryItem[] = [
     title: "Festa Junina do Moçambique Estrela Guia",
     date: "21 de Junho",
     location: "Quartel Estrela Guia",
-    cover: "https://i.postimg.cc/XJCdncH7/3075998a-3aae-4468-9018-de160d328055.jpg",
+    cover: SITE_IMAGES.festaJuninaCover,
     description: "Nossa grande celebração de São João na sede do Terno. Uma fogueira imensa, mastro dos santos padroeiros, quadrilha animada e barraquinhas com quitutes deliciosos que unem os moradores de Uberlândia em um momento alegre e acolhedor.",
     images: [
-      "https://i.postimg.cc/XJCdncH7/3075998a-3aae-4468-9018-de160d328055.jpg",
-      "https://i.postimg.cc/C1qkwHPK/466e5d6c-ea15-4772-8d2b-66c5ac31e1b4.jpg",
-      "https://i.postimg.cc/63vnBLj3/c6d95a5d-24fe-47ef-a64e-c311c108c87e.jpg",
-      "https://i.postimg.cc/3Rvm3CSN/ff61ddc2-b5eb-482b-9248-b8ce3d89999a.jpg",
-      "https://i.postimg.cc/xTcvV2VZ/Whats-App-Image-2026-06-21-at-07-21-35.jpg",
-      "https://i.postimg.cc/9FrdHhH6/Whats-App-Image-2026-06-21-at-07-21-36.jpg",
-      "https://i.postimg.cc/9FrdHhHN/Whats-App-Image-2026-06-21-at-07-21-36-(1).jpg",
-      "https://i.postimg.cc/kXBQPmPp/Whats-App-Image-2026-06-21-at-07-21-36-(2).jpg",
-      "https://i.postimg.cc/Fs7yX4Xq/Whats-App-Image-2026-06-21-at-07-21-36-(3).jpg",
-      "https://i.postimg.cc/ncC4fJf6/Whats-App-Image-2026-06-21-at-07-21-36-(4).jpg",
-      "https://i.postimg.cc/SNJ6bhpk/Whats-App-Image-2026-06-21-at-07-21-37.jpg",
-      "https://i.postimg.cc/WbhGcvPR/Whats-App-Image-2026-06-21-at-07-21-37-(1).jpg",
-      "https://i.postimg.cc/L6ntFpMM/Whats-App-Image-2026-06-21-at-07-21-37-(2).jpg",
+      SITE_IMAGES.festaJuninaCover,
+      SITE_IMAGES.festaJuninaQuadrilha,
+      SITE_IMAGES.festaJuninaCartaz,
+      SITE_IMAGES.festaJuninaQuartel,
+      SITE_IMAGES.festaJuninaComunidade,
+      SITE_IMAGES.festaJuninaShow,
       "https://drive.google.com/file/d/1fb0XTgYjm6Q8lwbk_TnTfBR6SeUeodtq/view?usp=sharing",
       "https://drive.google.com/file/d/1RGESiFfQyjzIbPecuAF_mpA68UruO3g0/view?usp=sharing",
       "https://drive.google.com/file/d/14DVFafrB9xmJuCHDZciQrZ6ziHa1djPu/view?usp=sharing",
@@ -115,16 +113,16 @@ export const galleries: GalleryItem[] = [
     title: "Fotos dos eventos realizados – Instrumento nº 977307",
     date: "Instrumento nº 977307",
     location: "Sede Moçambique Estrela Guia",
-    cover: "https://lh3.googleusercontent.com/d/1zCjw-1WNKZUeplKMDh435YmJEVT9GGLj=w1000",
+    cover: SITE_IMAGES.instrumentoCover,
     description: "Registros fotográficos das atividades culturais realizadas no âmbito do projeto, para comprovação da execução física e transparência das ações vinculadas ao Instrumento nº 977307.",
     images: [
-      "https://drive.google.com/file/d/1zCjw-1WNKZUeplKMDh435YmJEVT9GGLj/view?usp=sharing",
-      "https://drive.google.com/file/d/1KFrODDZ34hjJJP3yKxFHF8IKnRgpw22l/view?usp=sharing",
-      "https://drive.google.com/file/d/1kDztWw3akTkAZnFK1QwCb5SxT_oGj9Y9/view?usp=sharing",
-      "https://drive.google.com/file/d/1R3hUwFFx3NBVLQODOasZCchGV7XI33R2/view?usp=sharing",
-      "https://drive.google.com/file/d/1JrbThumjJNfYwefc8hNKej-0OK6oc7Up/view?usp=sharing",
-      "https://drive.google.com/file/d/1ORByvc1ZEfdKVdpImjUgBXhJhWTCdMYg/view?usp=sharing",
-      "https://drive.google.com/file/d/1zOFf68v-HCzyUlFuYGN9p0oI53flIJE4/view?usp=sharing"
+      SITE_IMAGES.instrumentoCover,
+      SITE_IMAGES.instrumentoTambores,
+      SITE_IMAGES.instrumentoCongado,
+      SITE_IMAGES.instrumentoOnibus,
+      SITE_IMAGES.instrumento4,
+      SITE_IMAGES.instrumento6,
+      SITE_IMAGES.instrumento7
     ]
   },
   {
@@ -132,14 +130,14 @@ export const galleries: GalleryItem[] = [
     title: "Pagode com Feijoada",
     date: "Confraternização Cultural",
     location: "Quartel Moçambique Estrela Guia - Rua do Dólar, 290 — São Jorge",
-    cover: "https://lh3.googleusercontent.com/d/19FyHebMAZby1r41fRaVMN37hGVd-txuU=w1000",
+    cover: SITE_IMAGES.feijoadaCover,
     description: "Tradicional Pagode com Feijoada no Quartel do Moçambique Estrela Guia. Encontro festivo de confraternização, gastronomia e samba com a comunidade, celebrando a cultura popular com muita música, alegria e união.",
     images: [
-      "https://drive.google.com/file/d/19FyHebMAZby1r41fRaVMN37hGVd-txuU/view?usp=sharing",
-      "https://drive.google.com/file/d/1jVmURqlvog0fn8eZYAPNhcEWmWW0ftu2/view?usp=sharing",
-      "https://drive.google.com/file/d/1U8Pkm5YeSA_25_Z4KfcC2uP_OmHvTk6R/view?usp=sharing",
-      "https://drive.google.com/file/d/1Y2EEn8y_agLgj0dZbd4R-aa-9X5QFFeh/view?usp=sharing",
-      "https://drive.google.com/file/d/1scS9Mu9nhO4saJM-FhYBtaXh4UeFg99h/view?usp=sharing"
+      SITE_IMAGES.feijoadaCover,
+      SITE_IMAGES.feijoada2,
+      SITE_IMAGES.feijoada3,
+      SITE_IMAGES.feijoada4,
+      SITE_IMAGES.feijoada5
     ]
   }
 ];
@@ -157,7 +155,7 @@ export const eventsData: EventShow[] = [
     category: "shows",
     categoryLabel: "Festa & Shows",
     priceBadge: "Entrada: 1kg de Alimento",
-    cover: "https://i.postimg.cc/XJCdncH7/3075998a-3aae-4468-9018-de160d328055.jpg",
+    cover: SITE_IMAGES.festaJuninaCover,
     featured: true,
     description: `🔥 VEM AÍ A FESTA JUNINA DO MOÇAMBIQUE ESTRELA GUIA! 🌽🔥
 
@@ -189,7 +187,7 @@ Prepare o traje caipira e venha viver uma tarde inesquecível de muita alegria, 
     categoryLabel: "Gastronomia & Samba",
     priceBadge: "Confraternização Solidária",
     modalidade: "Confraternização / Gastronomia e Samba",
-    cover: "https://lh3.googleusercontent.com/d/19FyHebMAZby1r41fRaVMN37hGVd-txuU=w1000",
+    cover: SITE_IMAGES.feijoadaCover,
     featured: true,
     description: "Tradicional Pagode com Feijoada no Quartel do Moçambique Estrela Guia. Um encontro festivo e comunitário recheado de samba de raiz, feijoada completa, gastronomia típica e celebração cultural, fortalecendo a união dos moradores e amigos do Terno.",
     galleryId: 9
@@ -207,7 +205,7 @@ Prepare o traje caipira e venha viver uma tarde inesquecível de muita alegria, 
     categoryLabel: "Comprovação Oficial",
     priceBadge: "Execução Física Comprovada",
     modalidade: "Execução do Projeto / Registro Fotográfico",
-    cover: "https://lh3.googleusercontent.com/d/1zCjw-1WNKZUeplKMDh435YmJEVT9GGLj=w1000",
+    cover: SITE_IMAGES.instrumentoCover,
     featured: true,
     description: "Registros fotográficos das atividades culturais realizadas no âmbito do projeto, para comprovação da execução física e transparência das ações vinculadas ao Instrumento nº 977307. Galeria completa com 7 conjuntos fotográficos auditáveis.",
     galleryId: 8
@@ -224,7 +222,7 @@ Prepare o traje caipira e venha viver uma tarde inesquecível de muita alegria, 
     category: "congado",
     categoryLabel: "Fé & Congado",
     priceBadge: "Cortejo Público Gratuito",
-    cover: "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=2000",
+    cover: SITE_IMAGES.festaRosario,
     description: "O Terno de Moçambique Estrela Guia celebra a tradicional Folia de Reis com um grande cortejo musical que percorre as ruas do bairro. Com fardas impecáveis, caixas e gungas soando em uníssono, a comunidade entoa orações e cantos de louvor, preservando e compartilhando esta valiosa devoção secular de geração em geração.",
     galleryId: 1
   },
@@ -240,7 +238,7 @@ Prepare o traje caipira e venha viver uma tarde inesquecível de muita alegria, 
     category: "oficinas",
     categoryLabel: "Oficinas & Cultura",
     priceBadge: "100% Gratuito",
-    cover: "https://i.postimg.cc/BQ6s5pQ4/Whats-App-Image-2026-05-12-at-09-18-41-3.jpg",
+    cover: SITE_IMAGES.rodaCapoeira,
     description: "Encontros semanais dedicados à transmissão da capoeira como expressão legítima de resistência física e cultural. Unindo técnicas corporais, canto coletivo e compasso instrumental (berimbau, pandeiro, atabaque), fortalecemos o vínculo social e identitário de nossas crianças e jovens.",
     galleryId: 6
   }

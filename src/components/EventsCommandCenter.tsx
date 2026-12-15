@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { motion } from "motion/react";
 import { Search, MapPin, Calendar, Ticket, Image as ImageIcon, Share2, Grid, List, Sparkles } from "lucide-react";
 import { EventShow, GalleryItem } from "../types/events";
+import { SITE_IMAGES, resolveSafeImageUrl } from "../utils/imageFallback";
 
 interface EventsCommandCenterProps {
   events: EventShow[];
@@ -188,10 +189,14 @@ export const EventsCommandCenter = ({
                   {/* Image & Date overlay */}
                   <div className="relative aspect-[16/10] overflow-hidden bg-black">
                     <img
-                      src={ev.cover}
+                      src={resolveSafeImageUrl(ev.cover, SITE_IMAGES.festaRosario)}
                       alt={ev.title}
                       className="w-full h-full object-cover brightness-80 group-hover:brightness-95 group-hover:scale-105 transition-all duration-500"
                       referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = SITE_IMAGES.festaRosario;
+                      }}
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-[#11131C] via-transparent to-black/20" />
 
@@ -291,10 +296,14 @@ export const EventsCommandCenter = ({
                 >
                   <div className="relative w-full sm:w-44 aspect-video sm:aspect-square rounded-xl overflow-hidden shrink-0 bg-black">
                     <img
-                      src={ev.cover}
+                      src={resolveSafeImageUrl(ev.cover, SITE_IMAGES.festaRosario)}
                       alt={ev.title}
                       className="w-full h-full object-cover brightness-85"
                       referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = SITE_IMAGES.festaRosario;
+                      }}
                     />
                     <div className="absolute top-2 left-2 bg-black/80 backdrop-blur-md px-2 py-1 rounded text-center">
                       <span className="block font-black text-xs text-primary font-mono">{ev.day || "20"}</span>

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronRight, ChevronLeft, Calendar, MapPin, Ticket, Play, Pause, Image as ImageIcon } from "lucide-react";
 import { EventShow } from "../types/events";
+import { SITE_IMAGES, resolveSafeImageUrl } from "../utils/imageFallback";
 
 interface OTicketHeroProps {
   events: EventShow[];
@@ -55,10 +56,14 @@ export const OTicketHero = ({
             className="absolute inset-0 z-0"
           >
             <img
-              src={current.cover}
+              src={resolveSafeImageUrl(current.cover, SITE_IMAGES.festaRosario)}
               alt={current.title}
               className="w-full h-full object-cover brightness-[0.45] contrast-105"
               referrerPolicy="no-referrer"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = SITE_IMAGES.festaRosario;
+              }}
             />
             {/* Multi-stage oTicket gradient vignette */}
             <div className="absolute inset-0 bg-linear-to-t from-[#0A0C11] via-[#0A0C11]/60 to-transparent" />

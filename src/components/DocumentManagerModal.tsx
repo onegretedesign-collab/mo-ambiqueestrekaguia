@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
   X, 
@@ -21,8 +21,8 @@ interface DocumentManagerModalProps {
   isOpen: boolean;
   onClose: () => void;
   docs: TransparencyDoc[];
-  onSaveDocs: (docs: TransparencyDoc[]) => void;
-  onResetDocs: () => void;
+  onSaveDocs: (docs: TransparencyDoc[]) => void | Promise<void>;
+  onResetDocs: () => void | Promise<void>;
   initialSelectedId?: string;
 }
 
@@ -49,8 +49,19 @@ export const DocumentManagerModal = ({
   const [selectedId, setSelectedId] = useState<string>(initialSelectedId || docs[0]?.id || "");
   const [showDriveTutorial, setShowDriveTutorial] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Sync with prop when opened
+  // Sync local state whenever modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setLocalDocs(docs);
+      setSelectedId(initialSelectedId || docs[0]?.id || "");
+      setSaveError(null);
+      setSaveSuccess(false);
+    }
+  }, [isOpen, docs, initialSelectedId]);
+
   if (!isOpen) return null;
 
   const currentDoc = localDocs.find(d => d.id === selectedId) || localDocs[0];
@@ -102,13 +113,22 @@ export const DocumentManagerModal = ({
     reader.readAsDataURL(file);
   };
 
-  const handleSaveAll = () => {
-    onSaveDocs(localDocs);
-    setSaveSuccess(true);
-    setTimeout(() => {
-      setSaveSuccess(false);
-      onClose();
-    }, 900);
+  const handleSaveAll = async () => {
+    if (isSaving) return;
+    setIsSaving(true);
+    setSaveError(null);
+    try {
+      await onSaveDocs(localDocs);
+      setSaveSuccess(true);
+      setTimeout(() => {
+        setSaveSuccess(false);
+        onClose();
+      }, 900);
+    } catch {
+      setSaveError("Não foi possível salvar os arquivos no navegador. Tente um arquivo menor ou use um link do Google Drive.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleReset = () => {
@@ -317,13 +337,36 @@ export const DocumentManagerModal = ({
                     )}
                   </div>
 
-                  <input
-                    type="text"
-                    value={currentDoc.link}
-                    onChange={(e) => handleUpdateCurrent({ link: e.target.value })}
-                    placeholder="Cole aqui o link do Google Drive (ex: https://drive.google.com/file/d/...)"
-                    className="w-full px-4 py-3 rounded-xl bg-black border border-white/10 text-white text-xs font-mono focus:border-primary focus:outline-none"
-                  />
+                  {currentDoc.link.startsWith("data:") ? (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <FileText className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <div className="min-w-0">
+                          <span className="text-xs font-bold text-emerald-300 block truncate">
+                            Arquivo carregado do dispositivo
+                          </span>
+                          <span className="text-[10px] text-white/60 font-mono">
+                            ~{Math.max(1, Math.round((currentDoc.link.length * 0.75) / 1024))} KB • Pronto para salvar
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateCurrent({ link: "" })}
+                        className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold uppercase tracking-wider shrink-0 transition-colors"
+                      >
+                        Usar Link Externo
+                      </button>
+                    </div>
+                  ) : (
+                    <input
+                      type="text"
+                      value={currentDoc.link}
+                      onChange={(e) => handleUpdateCurrent({ link: e.target.value })}
+                      placeholder="Cole aqui o link do Google Drive (ex: https://drive.google.com/file/d/...)"
+                      className="w-full px-4 py-3 rounded-xl bg-black border border-white/10 text-white text-xs font-mono focus:border-primary focus:outline-none"
+                    />
+                  )}
 
                   {/* Google Drive Status & Preview Feedback */}
                   {driveInfo ? (
@@ -418,36 +461,47 @@ export const DocumentManagerModal = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-6 border-t border-white/10 bg-black/60 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={handleReset}
-            className="text-xs text-white/40 hover:text-white flex items-center gap-1.5 transition-colors font-bold uppercase tracking-wider"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> Restaurar Padrões Oficiais
-          </button>
+        <div className="p-6 border-t border-white/10 bg-black/60 space-y-3">
+          {saveError && (
+            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{saveError}</span>
+            </div>
+          )}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={handleReset}
+              className="text-xs text-white/40 hover:text-white flex items-center gap-1.5 transition-colors font-bold uppercase tracking-wider"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> Restaurar Padrões Oficiais
+            </button>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-5 py-2.5 rounded-xl border border-white/10 text-white hover:bg-white/5 transition-colors text-xs font-bold uppercase tracking-wider flex-1 sm:flex-none text-center"
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={handleSaveAll}
-              className="px-8 py-2.5 rounded-xl bg-primary hover:bg-orange-500 text-black font-black uppercase text-xs tracking-wider transition-all shadow-lg shadow-primary/20 flex-1 sm:flex-none text-center flex items-center justify-center gap-2"
-            >
-              {saveSuccess ? (
-                <>
-                  <Check className="w-4 h-4" /> Salvo com Sucesso!
-                </>
-              ) : (
-                "Salvar Alterações"
-              )}
-            </button>
+            <div className="flex items-center gap-3 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-5 py-2.5 rounded-xl border border-white/10 text-white hover:bg-white/5 transition-colors text-xs font-bold uppercase tracking-wider flex-1 sm:flex-none text-center"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={handleSaveAll}
+                className="px-8 py-2.5 rounded-xl bg-primary hover:bg-orange-500 disabled:opacity-60 text-black font-black uppercase text-xs tracking-wider transition-all shadow-lg shadow-primary/20 flex-1 sm:flex-none text-center flex items-center justify-center gap-2"
+              >
+                {saveSuccess ? (
+                  <>
+                    <Check className="w-4 h-4" /> Salvo com Sucesso!
+                  </>
+                ) : isSaving ? (
+                  "Salvando..."
+                ) : (
+                  "Salvar Alterações"
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </motion.div>

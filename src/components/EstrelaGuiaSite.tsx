@@ -43,6 +43,13 @@ import { DocumentManagerModal } from "./DocumentManagerModal";
 import { AdminLoginModal } from "./AdminLoginModal";
 import { parseDriveUrl, isDriveUrl } from "../utils/driveUtils";
 import { TransparencyDoc } from "../types/events";
+import { SITE_IMAGES, resolveSafeImageUrl } from "../utils/imageFallback";
+import {
+  DOCS_STORAGE_KEY,
+  loadStoredDocuments,
+  saveStoredDocuments,
+  clearStoredDocuments,
+} from "../utils/documentStorage";
 
 // --- Components ---
 
@@ -499,6 +506,14 @@ const PdfViewerModal = ({
                 src={displayUrl} 
                 className="w-full h-full flex-1 border-none bg-black"
                 title={displayTitle}
+              />
+            </div>
+          ) : displayUrl.startsWith("data:image/") ? (
+            <div className="max-w-4xl mx-auto w-full flex items-center justify-center">
+              <img
+                src={displayUrl}
+                alt={displayTitle}
+                className="max-w-full h-auto rounded-xl border border-white/15 shadow-2xl"
               />
             </div>
           ) : (
@@ -1241,10 +1256,13 @@ const Hero = ({
     <section id="início" className="relative h-[90vh] flex items-end pb-32 overflow-hidden bg-black">
       <div className="absolute inset-0">
         <img 
-          src="https://i.postimg.cc/0y34FKJ5/BANNER-SITE.jpg" 
-          className="w-full h-full object-cover opacity-80"
-          alt="Hero background"
+          src={SITE_IMAGES.heroBanner} 
+          className="w-full h-full object-cover object-center opacity-90"
+          alt="Terno Moçambique Estrela Guia — Cortejo Cultural do Congado"
           referrerPolicy="no-referrer"
+          onError={(e) => {
+            e.currentTarget.src = SITE_IMAGES.festaRosario;
+          }}
         />
         <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/30 to-transparent" />
       </div>
@@ -1395,17 +1413,17 @@ const ProjectsSection = () => {
     { 
       title: "Pró-Mirim Estrela Guia", 
       desc: "Iniciativa voltada para crianças e adolescentes. Formação cultural, percussão e cidadania focada na sucessão das tradições.",
-      image: "https://images.unsplash.com/photo-1514525253344-f814d07295bf?q=80&w=800"
+      image: SITE_IMAGES.projetoProMirim
     },
     { 
       title: "Oficinas Criativas", 
       desc: "Dança (Afro/Street), Percussão, Artesanato, Grafite, Culinária, Zumba, Balé, Cavaco, Violão, Barbeiro, Contação de História, Capoeira e Projeto 60+ Canto Coral.",
-      image: "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=800"
+      image: SITE_IMAGES.projetoOficinas
     },
     { 
       title: "Mãos Amigas (Social)", 
       desc: "Apoio emergencial com doação de leite, fraldas geriátricas, cestas básicas e itens essenciais para comunidades vulneráveis.",
-      image: "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=800"
+      image: SITE_IMAGES.projetoMaosAmigas
     }
   ];
 
@@ -1513,7 +1531,7 @@ const VideoSection = () => {
     <section className="py-24 md:py-40 relative flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 bg-black">
         <img 
-          src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=2000" 
+          src={SITE_IMAGES.videoBg} 
           alt="Video background" 
           className="w-full h-full object-cover opacity-20"
           referrerPolicy="no-referrer"
@@ -1608,7 +1626,7 @@ const defaultUpcomingPresentations: UpcomingPresentationItem[] = [
     details: "Traje sugerido: roupas leves ou as cores do terno (azul e rosa). O cortejo percorre as principais ruas do bairro São Jorge com paradas rituais para bênçãos e orações nas casas dos devotos tradicionais.",
     entryType: "Aberto ao Público / Devoção Popular",
     status: "Confirmado",
-    image: "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=1200",
+    image: SITE_IMAGES.festaRosario,
     mapQuery: "Rua do Dólar, 290, São Jorge, Uberlândia, MG"
   },
   {
@@ -1625,7 +1643,7 @@ const defaultUpcomingPresentations: UpcomingPresentationItem[] = [
     details: "Apresentação especial com participação de mestres da cultura popular do Triângulo Mineiro, seguida por roda de capoeira e feira de saberes afro-mineiros.",
     entryType: "Entrada Franca na Praça",
     status: "Confirmado",
-    image: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=1200",
+    image: SITE_IMAGES.conscienciaNegra,
     mapQuery: "Praça Sérgio Pacheco, Uberlândia, MG"
   },
   {
@@ -1642,7 +1660,7 @@ const defaultUpcomingPresentations: UpcomingPresentationItem[] = [
     details: "Cortejo comunitário com cânticos tradicionais de Santos Reis e partilha fraterna entre as famílias do bairro São Jorge.",
     entryType: "Livre para Toda a Família",
     status: "Programado",
-    image: "https://images.unsplash.com/photo-1542601906960-daaa2303c990?q=80&w=1200",
+    image: SITE_IMAGES.instrumentoTambores,
     mapQuery: "Rua do Dólar, 290, São Jorge, Uberlândia, MG"
   },
   {
@@ -1659,7 +1677,7 @@ const defaultUpcomingPresentations: UpcomingPresentationItem[] = [
     details: "Grande encontro com feira cultural, gastronomia tradicional e apresentações contínuas dos grupos tradicionais convidados.",
     entryType: "Entrada Franca no Parque",
     status: "Programado",
-    image: "https://i.postimg.cc/BQ6s5pQ4/Whats-App-Image-2026-05-12-at-09-18-41-3.jpg",
+    image: SITE_IMAGES.rodaCapoeira,
     mapQuery: "Parque do Sabiá, Uberlândia, MG"
   },
   {
@@ -1676,7 +1694,7 @@ const defaultUpcomingPresentations: UpcomingPresentationItem[] = [
     details: "Shows ao vivo com Carvalho & Mariano, Grupo Quinteto do Samba e Alberto & Cristiano, além de bingo solidário e comidas típicas.",
     entryType: "1 kg de Alimento Não Perecível",
     status: "Programado",
-    image: "https://i.postimg.cc/XJCdncH7/3075998a-3aae-4468-9018-de160d328055.jpg",
+    image: SITE_IMAGES.festaJuninaCover,
     mapQuery: "Rua do Dólar, 290, São Jorge, Uberlândia, MG"
   },
   {
@@ -1693,7 +1711,7 @@ const defaultUpcomingPresentations: UpcomingPresentationItem[] = [
     details: "Instrumentos fornecidos no local pelo projeto. Não é necessária experiência prévia com instrumentos de percussão.",
     entryType: "Gratuito / Aberto a Iniciantes",
     status: "Recorrente",
-    image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1200",
+    image: SITE_IMAGES.ensaioPercussao,
     mapQuery: "Rua do Dólar, 290, São Jorge, Uberlândia, MG"
   }
 ];
@@ -1733,7 +1751,7 @@ const UpcomingEventsSection = () => {
             details: fe.description || "Evento oficial da programação cultural do Terno de Moçambique Estrela Guia.",
             entryType: fe.ticketInfo || "Aberto ao Público",
             status: (fe.status === "Confirmado" || fe.status === "Recorrente" || fe.status === "Programado") ? fe.status : "Confirmado",
-            image: fe.image || "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=1200",
+            image: resolveSafeImageUrl(fe.image, SITE_IMAGES.festaRosario),
             mapQuery: `${fe.location || "Rua do Dólar, 290"}, Uberlândia - MG`
           };
         });
@@ -1902,10 +1920,16 @@ const UpcomingEventsSection = () => {
                   {/* Top Image Banner com Tags Sobrepostas */}
                   <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-black/50">
                     <img
-                      src={ev.image}
+                      src={resolveSafeImageUrl(ev.image, SITE_IMAGES.festaRosario)}
                       alt={ev.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80 group-hover:opacity-100"
                       referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        if (!e.currentTarget.dataset.fallback) {
+                          e.currentTarget.dataset.fallback = "true";
+                          e.currentTarget.src = SITE_IMAGES.festaRosario;
+                        }
+                      }}
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-[#0a0a0a] via-black/40 to-black/30" />
 
@@ -2092,10 +2116,16 @@ const UpcomingEventsSection = () => {
               {/* Header Image do Modal */}
               <div className="relative h-48 sm:h-56 w-full shrink-0">
                 <img
-                  src={selectedEvent.image}
+                  src={resolveSafeImageUrl(selectedEvent.image, SITE_IMAGES.festaRosario)}
                   alt={selectedEvent.title}
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    if (!e.currentTarget.dataset.fallback) {
+                      e.currentTarget.dataset.fallback = "true";
+                      e.currentTarget.src = SITE_IMAGES.festaRosario;
+                    }
+                  }}
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-[#0f0f0f] via-black/50 to-transparent" />
                 
@@ -2316,12 +2346,13 @@ const galleries = [
     title: "Festa do Rosário 2023",
     date: "12 de Outubro, 2023",
     location: "Sede Moçambique",
-    cover: "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=2000",
+    cover: SITE_IMAGES.festaRosario,
     description: "A principal festividade do calendário da congada, celebrando com profunda devoção Nossa Senhora do Rosário e São Benedito. A comunidade se une em orações, cortejos e cânticos ancestrais com as cores azul e rosa do Terno de Moçambique Estrela Guia, colorindo e emocionando as ruas do bairro São Jorge.",
     images: [
-      "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=2000",
-      "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=2000",
-      "https://images.unsplash.com/photo-1542601906960-daaa2303c990?q=80&w=2000"
+      SITE_IMAGES.festaRosario,
+      SITE_IMAGES.instrumentoTambores,
+      SITE_IMAGES.conscienciaNegra,
+      SITE_IMAGES.heroBanner
     ]
   },
   {
@@ -2329,11 +2360,12 @@ const galleries = [
     title: "Oficina de Percussão",
     date: "Todo Sábado",
     location: "Ponto de Cultura",
-    cover: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=2000",
+    cover: SITE_IMAGES.oficinaPercussao,
     description: "Um espaço pedagógico e cultural de transmissão oral de saberes musicais. Nossas oficinas promovem o aprendizado dos ritmos tradicionais, toques de caixas e do gungunar dos tambores, conectando crianças, jovens e adultos com a pulsação ancestral de nosso patrimônio.",
     images: [
-      "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=2000",
-      "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=2000"
+      SITE_IMAGES.oficinaPercussao,
+      SITE_IMAGES.projetoProMirim,
+      SITE_IMAGES.instrumentoTambores
     ]
   },
   {
@@ -2341,11 +2373,12 @@ const galleries = [
     title: "Consciência Negra",
     date: "Novembro 2023",
     location: "Praça Tubal Vilela",
-    cover: "https://images.unsplash.com/photo-1542601906960-daaa2303c990?q=80&w=2000",
+    cover: SITE_IMAGES.conscienciaNegra,
     description: "Apresentações públicas, rodas de conversa e atos de celebração que exaltam a resistência espiritual e cultural da população negra. Realizamos manifestações que fortalecem a identidade afro-brasileira e defendem a igualdade social e o respeito em Uberlândia.",
     images: [
-      "https://images.unsplash.com/photo-1542601906960-daaa2303c990?q=80&w=2000",
-      "https://images.unsplash.com/photo-1493225255756-d9584f8606e9?q=80&w=2000"
+      SITE_IMAGES.conscienciaNegra,
+      SITE_IMAGES.festaRosario,
+      SITE_IMAGES.acaoSolidaria
     ]
   },
   {
@@ -2353,11 +2386,12 @@ const galleries = [
     title: "Ação Solidária",
     date: "Dezembro 2023",
     location: "Bairro São Jorge",
-    cover: "https://images.unsplash.com/photo-1493225255756-d9584f8606e9?q=80&w=2000",
+    cover: SITE_IMAGES.acaoSolidaria,
     description: "Nosso compromisso social direto com o bem-estar de nossa comunidade. Realizamos a distribuição recorrente de alimentos, kits de higiene e agasalhos para as famílias em situação de vulnerabilidade no entorno de nossa sede, promovendo auxílio urgente e afeto.",
     images: [
-      "https://images.unsplash.com/photo-1493225255756-d9584f8606e9?q=80&w=2000",
-      "https://images.unsplash.com/photo-1514525253344-f814d07295bf?q=80&w=2000"
+      SITE_IMAGES.acaoSolidaria,
+      SITE_IMAGES.projetoMaosAmigas,
+      SITE_IMAGES.projetoOficinas
     ]
   },
   {
@@ -2365,11 +2399,12 @@ const galleries = [
     title: "Ensaio Geral",
     date: "Setembro 2023",
     location: "Rua do Dólar",
-    cover: "https://images.unsplash.com/photo-1514525253344-f814d07295bf?q=80&w=2000",
+    cover: SITE_IMAGES.ensaioPercussao,
     description: "O momento sagrado em que todos os membros do Terno se encontram para alinhar o compasso dos tambores, afinar os cantos e ensaiar a marcha pelas ruas. Sob as orientações dos capitães, o ensaio geral prepara o espírito e a técnica da comunidade.",
     images: [
-      "https://images.unsplash.com/photo-1514525253344-f814d07295bf?q=80&w=2000",
-      "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=2000"
+      SITE_IMAGES.ensaioPercussao,
+      SITE_IMAGES.instrumentoTambores,
+      SITE_IMAGES.festaRosario
     ]
   },
   {
@@ -2377,13 +2412,12 @@ const galleries = [
     title: "Roda de Capoeira",
     date: "Regular",
     location: "Ponto de Cultura",
-    cover: "https://i.postimg.cc/BQ6s5pQ4/Whats-App-Image-2026-05-12-at-09-18-41-3.jpg",
+    cover: SITE_IMAGES.rodaCapoeira,
     description: "Excelente exemplo de integração física, de defesa histórica e de ritmo. Preservando a capoeira como símbolo de resistência na periferia, ensinamos técnicas corporais, canto, instrumentalização (berimbau, atabaque, pandeiro) e socialização reflexiva.",
     images: [
-      "https://i.postimg.cc/BQ6s5pQ4/Whats-App-Image-2026-05-12-at-09-18-41-3.jpg",
-      "https://i.postimg.cc/15tP0B5S/Whats-App-Image-2026-05-12-at-09-18-39-2.jpg",
-      "https://i.postimg.cc/9FMVPbFV/Whats-App-Image-2026-05-12-at-09-18-38-2.jpg",
-      "https://i.postimg.cc/jdgxB9kW/Whats-App-Image-2026-05-12-at-09-18-36-1.jpg"
+      SITE_IMAGES.rodaCapoeira,
+      SITE_IMAGES.projetoProMirim,
+      SITE_IMAGES.conscienciaNegra
     ]
   },
   {
@@ -2391,22 +2425,15 @@ const galleries = [
     title: "Festa Junina do Moçambique Estrela Guia",
     date: "Junho",
     location: "Sede Moçambique",
-    cover: "https://i.postimg.cc/XJCdncH7/3075998a-3aae-4468-9018-de160d328055.jpg",
+    cover: SITE_IMAGES.festaJuninaCover,
     description: "Nossa grande celebração de São João na sede do Terno. Uma fogueira imensa, mastro dos santos padroeiros, quadrilha animada e barraquinhas com quitutes deliciosos que unem os moradores de Uberlândia em um momento alegre e acolhedor.",
     images: [
-      "https://i.postimg.cc/XJCdncH7/3075998a-3aae-4468-9018-de160d328055.jpg",
-      "https://i.postimg.cc/C1qkwHPK/466e5d6c-ea15-4772-8d2b-66c5ac31e1b4.jpg",
-      "https://i.postimg.cc/63vnBLj3/c6d95a5d-24fe-47ef-a64e-c311c108c87e.jpg",
-      "https://i.postimg.cc/3Rvm3CSN/ff61ddc2-b5eb-482b-9248-b8ce3d89999a.jpg",
-      "https://i.postimg.cc/xTcvV2VZ/Whats-App-Image-2026-06-21-at-07-21-35.jpg",
-      "https://i.postimg.cc/9FrdHhH6/Whats-App-Image-2026-06-21-at-07-21-36.jpg",
-      "https://i.postimg.cc/9FrdHhHN/Whats-App-Image-2026-06-21-at-07-21-36-(1).jpg",
-      "https://i.postimg.cc/kXBQPmPp/Whats-App-Image-2026-06-21-at-07-21-36-(2).jpg",
-      "https://i.postimg.cc/Fs7yX4Xq/Whats-App-Image-2026-06-21-at-07-21-36-(3).jpg",
-      "https://i.postimg.cc/ncC4fJf6/Whats-App-Image-2026-06-21-at-07-21-36-(4).jpg",
-      "https://i.postimg.cc/SNJ6bhpk/Whats-App-Image-2026-06-21-at-07-21-37.jpg",
-      "https://i.postimg.cc/WbhGcvPR/Whats-App-Image-2026-06-21-at-07-21-37-(1).jpg",
-      "https://i.postimg.cc/L6ntFpMM/Whats-App-Image-2026-06-21-at-07-21-37-(2).jpg",
+      SITE_IMAGES.festaJuninaCover,
+      SITE_IMAGES.festaJuninaQuadrilha,
+      SITE_IMAGES.festaJuninaCartaz,
+      SITE_IMAGES.festaJuninaQuartel,
+      SITE_IMAGES.festaJuninaComunidade,
+      SITE_IMAGES.festaJuninaShow,
       "https://drive.google.com/file/d/1fb0XTgYjm6Q8lwbk_TnTfBR6SeUeodtq/view?usp=sharing",
       "https://drive.google.com/file/d/1RGESiFfQyjzIbPecuAF_mpA68UruO3g0/view?usp=sharing",
       "https://drive.google.com/file/d/14DVFafrB9xmJuCHDZciQrZ6ziHa1djPu/view?usp=sharing",
@@ -2425,16 +2452,16 @@ const galleries = [
     title: "Fotos dos eventos realizados – Instrumento nº 977307",
     date: "Instrumento nº 977307",
     location: "Sede Moçambique Estrela Guia",
-    cover: "https://lh3.googleusercontent.com/d/1zCjw-1WNKZUeplKMDh435YmJEVT9GGLj=w1000",
+    cover: SITE_IMAGES.instrumentoCover,
     description: "Registros fotográficos das atividades culturais realizadas no âmbito do projeto, para comprovação da execução física e transparência das ações vinculadas ao Instrumento nº 977307.",
     images: [
-      "https://drive.google.com/file/d/1zCjw-1WNKZUeplKMDh435YmJEVT9GGLj/view?usp=sharing",
-      "https://drive.google.com/file/d/1KFrODDZ34hjJJP3yKxFHF8IKnRgpw22l/view?usp=sharing",
-      "https://drive.google.com/file/d/1kDztWw3akTkAZnFK1QwCb5SxT_oGj9Y9/view?usp=sharing",
-      "https://drive.google.com/file/d/1R3hUwFFx3NBVLQODOasZCchGV7XI33R2/view?usp=sharing",
-      "https://drive.google.com/file/d/1JrbThumjJNfYwefc8hNKej-0OK6oc7Up/view?usp=sharing",
-      "https://drive.google.com/file/d/1ORByvc1ZEfdKVdpImjUgBXhJhWTCdMYg/view?usp=sharing",
-      "https://drive.google.com/file/d/1zOFf68v-HCzyUlFuYGN9p0oI53flIJE4/view?usp=sharing"
+      SITE_IMAGES.instrumentoCover,
+      SITE_IMAGES.instrumentoTambores,
+      SITE_IMAGES.instrumentoCongado,
+      SITE_IMAGES.instrumentoOnibus,
+      SITE_IMAGES.instrumento4,
+      SITE_IMAGES.instrumento6,
+      SITE_IMAGES.instrumento7
     ]
   },
   {
@@ -2442,14 +2469,14 @@ const galleries = [
     title: "Pagode com Feijoada",
     date: "Confraternização Cultural",
     location: "Quartel Moçambique Estrela Guia - Rua do Dólar, 290 — São Jorge",
-    cover: "https://lh3.googleusercontent.com/d/19FyHebMAZby1r41fRaVMN37hGVd-txuU=w1000",
+    cover: SITE_IMAGES.feijoadaCover,
     description: "Tradicional Pagode com Feijoada no Quartel do Moçambique Estrela Guia. Encontro festivo de confraternização, gastronomia e samba com a comunidade, celebrando a cultura popular com muita música, alegria e união.",
     images: [
-      "https://drive.google.com/file/d/19FyHebMAZby1r41fRaVMN37hGVd-txuU/view?usp=sharing",
-      "https://drive.google.com/file/d/1jVmURqlvog0fn8eZYAPNhcEWmWW0ftu2/view?usp=sharing",
-      "https://drive.google.com/file/d/1U8Pkm5YeSA_25_Z4KfcC2uP_OmHvTk6R/view?usp=sharing",
-      "https://drive.google.com/file/d/1Y2EEn8y_agLgj0dZbd4R-aa-9X5QFFeh/view?usp=sharing",
-      "https://drive.google.com/file/d/1scS9Mu9nhO4saJM-FhYBtaXh4UeFg99h/view?usp=sharing"
+      SITE_IMAGES.feijoadaCover,
+      SITE_IMAGES.feijoada2,
+      SITE_IMAGES.feijoada3,
+      SITE_IMAGES.feijoada4,
+      SITE_IMAGES.feijoada5
     ]
   }
 ];
@@ -2544,25 +2571,83 @@ const Gallery = ({ onOpenGallery }: { onOpenGallery: (id: number) => void }) => 
   );
 };
 
+const TeamMemberPortrait = ({
+  name,
+  role,
+  image,
+  fallbackImage
+}: {
+  name: string;
+  role: string;
+  image?: string;
+  fallbackImage?: string;
+}) => {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const initials = name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || "")
+    .join("");
+
+  return (
+    <div className="relative mb-8 w-full aspect-square rounded-[2rem] bg-white/5 overflow-hidden border border-white/10 shadow-inner">
+      {fallbackImage ? (
+        <img
+          src={fallbackImage}
+          alt={name}
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover grayscale brightness-75 group-hover:grayscale-0 group-hover:brightness-95 transition-all duration-500"
+        />
+      ) : (
+        <div className="w-full h-full bg-linear-to-br from-primary/20 via-[#151515] to-black flex flex-col items-center justify-center p-6 text-center">
+          <div className="w-20 h-20 rounded-full bg-primary/15 border border-primary/40 flex items-center justify-center mb-3 shadow-lg shadow-primary/10">
+            <span className="text-2xl font-black text-primary tracking-tighter">{initials || "EG"}</span>
+          </div>
+          <span className="text-[9px] font-black uppercase tracking-[0.25em] text-white/40">{role}</span>
+        </div>
+      )}
+
+      {image && !failed && (
+        <img
+          src={image}
+          alt={name}
+          referrerPolicy="no-referrer"
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={`absolute inset-0 w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      )}
+    </div>
+  );
+};
+
 const TeamSection = () => {
     const team = [
       { 
         name: "Malaquias Preto", 
         role: "Capitão Fundador", 
         bio: "Mestre dos ritos, conduz o Estrela Guia preservando os ritos do Congado há décadas.",
-        image: "https://i.postimg.cc/RVhnhWqj/CAPITAO-MALAQUIAS-FOTO.png"
+        image: "https://i.postimg.cc/RVhnhWqj/CAPITAO-MALAQUIAS-FOTO.png",
+        fallbackImage: SITE_IMAGES.instrumentoTambores
       },
       { 
         name: "Madrinha Iara", 
         role: "Presidente Fundadora", 
         bio: "Iara Aparecida Ferreira, pilar fundamental na gestão social e acolhimento da comunidade.",
-        image: "https://i.postimg.cc/jSRKRStd/Gemini-Generated-Image-4ohjaa4ohjaa4ohj.png"
+        image: "https://i.postimg.cc/jSRKRStd/Gemini-Generated-Image-4ohjaa4ohjaa4ohj.png",
+        fallbackImage: SITE_IMAGES.festaJuninaComunidade
       },
       { 
         name: "Elenion (Leno)", 
         role: "Presidente", 
         bio: "Uma das pessoas mais importantes da minha vida, meu padrasto que amo tanto Elenion ( Leno) , para quem não sabe ele não tem filhos de sangue, mas criou o gente, nos acompanhou nos levando ao altar para nos casar, estava em todas as minhas formaturas, padrinho do meu filho Luã( igreja), Marco Tulio (fogueira) e Lucas (fogueira) e está comigo em tudo que me proponho a fazer. Te amamos, te amamos, Feliz dia dos pais.",
-        image: "https://i.postimg.cc/JhvVqC01/ecea6dcf-501f-42a3-955a-ea26328edc79.jpg"
+        image: "https://i.postimg.cc/JhvVqC01/ecea6dcf-501f-42a3-955a-ea26328edc79.jpg",
+        fallbackImage: SITE_IMAGES.instrumentoCover
       },
       { name: "Direção Coletiva", role: "Gestão Estratégica", bio: "Responsável pela ponte entre a tradição e as ações sociais, editais e parcerias externas." }
     ];
@@ -2585,15 +2670,20 @@ const TeamSection = () => {
                 className="relative rounded-[2.5rem] bg-[#0F0F0F] p-10 border border-white/5 group overflow-hidden shadow-xl"
               >
                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary opacity-5 rounded-bl-full group-hover:scale-150 transition-transform duration-500" />
-                <div className="mb-8 w-full aspect-square rounded-[2rem] bg-white/5 overflow-hidden border border-white/10 shadow-inner">
-                  {member.image ? (
-                    <img src={member.image} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" alt={member.name} />
-                  ) : (
+                {member.image ? (
+                  <TeamMemberPortrait
+                    name={member.name}
+                    role={member.role}
+                    image={member.image}
+                    fallbackImage={member.fallbackImage}
+                  />
+                ) : (
+                  <div className="mb-8 w-full aspect-square rounded-[2rem] bg-white/5 overflow-hidden border border-white/10 shadow-inner">
                     <div className="w-full h-full bg-linear-to-br from-white/10 to-transparent flex items-center justify-center">
                        <Users className="w-16 h-16 text-white/10 group-hover:text-primary transition-colors" />
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
                 <h3 className="text-2xl font-black text-white mb-2 uppercase tracking-tighter">{member.name}</h3>
                 <p className="text-primary text-[10px] font-black uppercase tracking-[0.3em] mb-6">{member.role}</p>
                 <p className="text-white/40 text-sm leading-relaxed font-light">{member.bio}</p>
@@ -2888,7 +2978,7 @@ const eventsData: EventShow[] = [
     title: "Folia de Reis",
     date: "06 de Janeiro",
     location: "Sede Moçambique Estrela Guia",
-    cover: "https://images.unsplash.com/photo-1547427845-12ca7a659779?q=80&w=2000",
+    cover: SITE_IMAGES.festaRosario,
     description: "O Terno de Moçambique Estrela Guia celebra a tradicional Folia de Reis com um grande cortejo musical que percorre as ruas do bairro. Com fardas impecáveis, caixas e gungas soando em uníssono, a comunidade entoa orações e cantos de louvor, preservando e compartilhando esta valiosa devoção secular de geração em geração.",
     galleryId: 1
   },
@@ -2897,7 +2987,7 @@ const eventsData: EventShow[] = [
     title: "Festa Junina do Moçambique",
     date: "21 de Junho",
     location: "Quartel Estrela Guia",
-    cover: "https://i.postimg.cc/XJCdncH7/3075998a-3aae-4468-9018-de160d328055.jpg",
+    cover: SITE_IMAGES.festaJuninaCover,
     description: `🔥 VEM AÍ A FESTA JUNINA DO MOÇAMBIQUE ESTRELA GUIA! 🌽🔥
 
 Prepare o traje caipira e venha viver uma tarde inesquecível de muita alegria, música e tradição! 🤠🎶
@@ -2929,7 +3019,7 @@ Chame a família, os amigos e venha festejar com a gente! 🌻🔥`,
     title: "Rodas Culturais de Capoeira",
     date: "Finais de Semana",
     location: "Ponto de Cultura Estrela Guia",
-    cover: "https://i.postimg.cc/BQ6s5pQ4/Whats-App-Image-2026-05-12-at-09-18-41-3.jpg",
+    cover: SITE_IMAGES.rodaCapoeira,
     description: "Encontros semanais dedicados à transmissão da capoeira como expressão legítima de resistência física e cultural. Unindo técnicas corporais, canto coletivo e compasso instrumental (berimbau, pandeiro, atabaque), fortalecemos o vínculo social e identitário.",
     galleryId: 6
   },
@@ -2939,7 +3029,7 @@ Chame a família, os amigos e venha festejar com a gente! 🌻🔥`,
     modalidade: "Execução do Projeto / Registro Fotográfico",
     date: "Instrumento nº 977307",
     location: "Sede Moçambique Estrela Guia",
-    cover: "https://lh3.googleusercontent.com/d/1zCjw-1WNKZUeplKMDh435YmJEVT9GGLj=w1000",
+    cover: SITE_IMAGES.instrumentoCover,
     description: "Registros fotográficos das atividades culturais realizadas no âmbito do projeto, para comprovação da execução física e transparência das ações vinculadas ao Instrumento nº 977307.",
     galleryId: 8
   },
@@ -2949,7 +3039,7 @@ Chame a família, os amigos e venha festejar com a gente! 🌻🔥`,
     modalidade: "Confraternização / Gastronomia e Samba",
     date: "Confraternização Cultural",
     location: "Quartel Moçambique Estrela Guia — Rua do Dólar, 290, São Jorge",
-    cover: "https://lh3.googleusercontent.com/d/19FyHebMAZby1r41fRaVMN37hGVd-txuU=w1000",
+    cover: SITE_IMAGES.feijoadaCover,
     description: "Tradicional Pagode com Feijoada no Quartel do Moçambique Estrela Guia. Um encontro festivo e comunitário recheado de samba, gastronomia típica e celebração cultural, fortalecendo a união dos moradores e amigos do Terno.",
     galleryId: 9
   }
@@ -3021,10 +3111,14 @@ const ShowsEventosPage = ({
                     className={`relative overflow-hidden aspect-[4/3] rounded-[2.5rem] border border-white/10 bg-black shadow-3xl select-none ${hasGallery ? "cursor-pointer group" : "cursor-default"}`}
                   >
                     <img 
-                      src={event.cover} 
+                      src={resolveSafeImageUrl(event.cover, SITE_IMAGES.festaRosario)} 
                       alt={event.title}
                       className={`w-full h-full object-cover grayscale brightness-75 transition-all duration-700 ${hasGallery ? "group-hover:grayscale-0 group-hover:brightness-95 group-hover:scale-105" : ""}`} 
                       referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = SITE_IMAGES.festaRosario;
+                      }}
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-black via-black/10 to-transparent opacity-60" />
                     
@@ -3336,7 +3430,7 @@ const LightboxModal = ({
                   </div>
                 ) : (
                   <img
-                    src={displayUrl}
+                    src={resolveSafeImageUrl(displayUrl, SITE_IMAGES.festaRosario)}
                     alt={`Foto ${currentImageIndex + 1}`}
                     className="max-w-full max-h-[285px] h-full object-contain rounded-xl shadow-xl"
                     style={{ objectFit: 'contain' }}
@@ -3348,6 +3442,8 @@ const LightboxModal = ({
                         const match = currentRawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
                         if (match && match[1]) {
                           target.src = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1600`;
+                        } else {
+                          target.src = SITE_IMAGES.festaRosario;
                         }
                       }
                     }}
@@ -3410,114 +3506,134 @@ export default function EstrelaGuiaSite() {
   const [currentView, setCurrentView] = useState<"home" | "transparency" | "shows">("home");
   const [selectedGalleryId, setSelectedGalleryId] = useState<number | null>(null);
 
+  const normalizeDocumentsList = (parsed: TransparencyDoc[]): TransparencyDoc[] => {
+    let list = parsed.map(d => {
+      if (
+        d.id === "oficio-332" || 
+        d.id === "emenda-parlamentar" || 
+        d.id === "oficio" ||
+        d.name.toLowerCase().includes("332") || 
+        d.name.toLowerCase().includes("emenda")
+      ) {
+        return {
+          ...d,
+          id: "oficio-332",
+          name: "OFÍCIO Nº 332/2026 - EMENDA PARLAMENTAR 2026",
+          link: "/SEI_3158555_Oficio_332.pdf",
+          backupLink: "https://drive.google.com/file/d/1wgwjiPAtaazA_-AsTgjznhci819qMMka/view?usp=sharing",
+          desc: "",
+          tag: "Ofício SEI • MinC"
+        };
+      }
+      if (
+        d.id === "planejamento-2026" ||
+        d.name.toLowerCase().includes("planejamento")
+      ) {
+        return {
+          ...d,
+          id: "planejamento-2026",
+          name: "PLANEJAMENTO DO PROJETO — 2026",
+          link: "/planejamento-do-projeto-2026.pdf",
+          backupLink: "https://drive.google.com/file/d/19I_zHMICgiIKCvMs5Ah-idKGU-CpNkEm/view?usp=sharing",
+          desc: "",
+          tag: "Transferegov • MinC"
+        };
+      }
+      if (
+        d.id === "termo-fomento-998200" ||
+        d.id === "termo-fomento" ||
+        d.name.toLowerCase().includes("998200") ||
+        d.name.toLowerCase().includes("termo de fomento")
+      ) {
+        return {
+          ...d,
+          id: "termo-fomento-998200",
+          name: "TRANSPARÊNCIA – TERMO DE FOMENTO Nº 998200/2026",
+          link: "/Transparencia_Termo_Fomento_998200_2026_Estrela_Guia.pdf",
+          backupLink: "https://drive.google.com/file/d/1F47_6Ifo9z5Se_4lgEDTMRk3Aw2Snt_7/view?usp=sharing",
+          desc: "",
+          tag: "Termo de Fomento • MinC"
+        };
+      }
+      return d;
+    });
+
+    const hasPlanejamento = list.some(d => d.id === "planejamento-2026");
+    if (!hasPlanejamento) {
+      const oficioIdx = list.findIndex(d => d.id === "oficio-332");
+      if (oficioIdx >= 0) {
+        list.splice(oficioIdx, 0, DEFAULT_DOCUMENTS[0]);
+      } else {
+        list = [DEFAULT_DOCUMENTS[0], ...list];
+      }
+    }
+
+    const hasTermoFomento = list.some(d => d.id === "termo-fomento-998200" || d.name.includes("998200"));
+    if (!hasTermoFomento) {
+      const termoDoc = DEFAULT_DOCUMENTS.find(d => d.id === "termo-fomento-998200");
+      if (termoDoc) {
+        const oficioIdx = list.findIndex(d => d.id === "oficio-332");
+        if (oficioIdx >= 0) {
+          list.splice(oficioIdx + 1, 0, termoDoc);
+        } else {
+          list.push(termoDoc);
+        }
+      }
+    }
+    // Remove duplicate / obsolete Transparência Governamental card
+    list = list.filter(d => 
+      d.id !== "transparencia" && 
+      !d.name.toLowerCase().includes("transparência governamental") &&
+      !d.name.toLowerCase().includes("transparencia governamental")
+    );
+
+    return list;
+  };
+
   const [docs, setDocs] = useState<TransparencyDoc[]>(() => {
-    const saved = localStorage.getItem("estrela_guia_documents_config");
-    if (saved) {
-      try {
+    try {
+      const saved = localStorage.getItem(DOCS_STORAGE_KEY);
+      if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          let list = parsed.map(d => {
-            if (
-              d.id === "oficio-332" || 
-              d.id === "emenda-parlamentar" || 
-              d.id === "oficio" ||
-              d.name.toLowerCase().includes("332") || 
-              d.name.toLowerCase().includes("emenda")
-            ) {
-              return {
-                ...d,
-                id: "oficio-332",
-                name: "OFÍCIO Nº 332/2026 - EMENDA PARLAMENTAR 2026",
-                link: "/SEI_3158555_Oficio_332.pdf",
-                backupLink: "https://drive.google.com/file/d/1wgwjiPAtaazA_-AsTgjznhci819qMMka/view?usp=sharing",
-                desc: "",
-                tag: "Ofício SEI • MinC"
-              };
-            }
-            if (
-              d.id === "planejamento-2026" ||
-              d.name.toLowerCase().includes("planejamento")
-            ) {
-              return {
-                ...d,
-                id: "planejamento-2026",
-                name: "PLANEJAMENTO DO PROJETO — 2026",
-                link: "/planejamento-do-projeto-2026.pdf",
-                backupLink: "https://drive.google.com/file/d/19I_zHMICgiIKCvMs5Ah-idKGU-CpNkEm/view?usp=sharing",
-                desc: "",
-                tag: "Transferegov • MinC"
-              };
-            }
-            if (
-              d.id === "termo-fomento-998200" ||
-              d.id === "termo-fomento" ||
-              d.name.toLowerCase().includes("998200") ||
-              d.name.toLowerCase().includes("termo de fomento")
-            ) {
-              return {
-                ...d,
-                id: "termo-fomento-998200",
-                name: "TRANSPARÊNCIA – TERMO DE FOMENTO Nº 998200/2026",
-                link: "/Transparencia_Termo_Fomento_998200_2026_Estrela_Guia.pdf",
-                backupLink: "https://drive.google.com/file/d/1F47_6Ifo9z5Se_4lgEDTMRk3Aw2Snt_7/view?usp=sharing",
-                desc: "",
-                tag: "Termo de Fomento • MinC"
-              };
-            }
-            return d;
-          });
-
-          const hasPlanejamento = list.some(d => d.id === "planejamento-2026");
-          if (!hasPlanejamento) {
-            const oficioIdx = list.findIndex(d => d.id === "oficio-332");
-            if (oficioIdx >= 0) {
-              list.splice(oficioIdx, 0, DEFAULT_DOCUMENTS[0]);
-            } else {
-              list = [DEFAULT_DOCUMENTS[0], ...list];
-            }
-          }
-
-          const hasTermoFomento = list.some(d => d.id === "termo-fomento-998200" || d.name.includes("998200"));
-          if (!hasTermoFomento) {
-            const termoDoc = DEFAULT_DOCUMENTS.find(d => d.id === "termo-fomento-998200");
-            if (termoDoc) {
-              const oficioIdx = list.findIndex(d => d.id === "oficio-332");
-              if (oficioIdx >= 0) {
-                list.splice(oficioIdx + 1, 0, termoDoc);
-              } else {
-                list.push(termoDoc);
-              }
-            }
-          }
-          // Remove duplicate / obsolete Transparência Governamental card
-          list = list.filter(d => 
-            d.id !== "transparencia" && 
-            !d.name.toLowerCase().includes("transparência governamental") &&
-            !d.name.toLowerCase().includes("transparencia governamental")
-          );
-
+          const list = normalizeDocumentsList(parsed);
           try {
-            localStorage.setItem("estrela_guia_documents_config", JSON.stringify(list));
-          } catch (e) {}
-
+            localStorage.setItem(DOCS_STORAGE_KEY, JSON.stringify(list));
+          } catch {
+            // Ignore quota errors on initial migration; IndexedDB will handle large payloads
+          }
           return list;
         }
-      } catch (e) {}
+      }
+    } catch {
+      // Ignore storage/parse errors
     }
     return DEFAULT_DOCUMENTS;
   });
 
+  useEffect(() => {
+    let active = true;
+    loadStoredDocuments().then((stored) => {
+      if (active && stored && stored.length > 0) {
+        setDocs(normalizeDocumentsList(stored));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
   const [isDocManagerOpen, setIsDocManagerOpen] = useState(false);
 
-  const handleSaveDocs = (newDocs: TransparencyDoc[]) => {
+  const handleSaveDocs = async (newDocs: TransparencyDoc[]) => {
     setDocs(newDocs);
-    localStorage.setItem("estrela_guia_documents_config", JSON.stringify(newDocs));
+    await saveStoredDocuments(newDocs);
   };
 
-  const handleResetDocs = () => {
+  const handleResetDocs = async () => {
     setDocs(DEFAULT_DOCUMENTS);
-    localStorage.removeItem("estrela_guia_documents_config");
+    await clearStoredDocuments();
   };
 
   const openPdf = (url: string, title: string, docId?: string) => {

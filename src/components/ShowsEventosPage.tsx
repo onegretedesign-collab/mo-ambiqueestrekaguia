@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { ChevronRight, MapPin, Calendar, Ticket, Image as ImageIcon, Search, Share2, Sparkles, Filter } from "lucide-react";
 import { EventShow, GalleryItem } from "../types/events";
 import { eventsData as fallbackEvents, galleries as fallbackGalleries } from "../data/eventsData";
+import { SITE_IMAGES, resolveSafeImageUrl } from "../utils/imageFallback";
 
 interface ShowsEventosPageProps {
   key?: string;
@@ -150,10 +151,14 @@ export const ShowsEventosPage = ({
                     className="relative aspect-[16/11] rounded-2xl overflow-hidden bg-black border border-white/10 group cursor-pointer shadow-2xl"
                   >
                     <img
-                      src={ev.cover}
+                      src={resolveSafeImageUrl(ev.cover, SITE_IMAGES.festaRosario)}
                       alt={ev.title}
                       className="w-full h-full object-cover brightness-85 group-hover:brightness-100 group-hover:scale-105 transition-all duration-700"
                       referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = SITE_IMAGES.festaRosario;
+                      }}
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-black via-black/20 to-transparent" />
 

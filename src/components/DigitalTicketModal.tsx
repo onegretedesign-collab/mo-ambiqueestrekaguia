@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X, QrCode, Ticket, Check, Copy, Share2, Calendar, MapPin, Download } from "lucide-react";
 import { EventShow } from "../types/events";
+import { SITE_IMAGES, resolveSafeImageUrl } from "../utils/imageFallback";
 
 interface DigitalTicketModalProps {
   isOpen: boolean;
@@ -101,10 +102,14 @@ export const DigitalTicketModal = ({
               {/* Top Banner image preview */}
               <div className="relative h-28 w-full overflow-hidden">
                 <img
-                  src={event.cover}
+                  src={resolveSafeImageUrl(event.cover, SITE_IMAGES.festaRosario)}
                   alt={event.title}
                   className="w-full h-full object-cover brightness-75"
                   referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = SITE_IMAGES.festaRosario;
+                  }}
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-[#161922] via-[#161922]/40 to-transparent" />
                 <span className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest text-primary border border-white/10">
