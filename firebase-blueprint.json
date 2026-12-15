@@ -5,10 +5,10 @@
       "description": "User feedback or gratitude messages",
       "type": "object",
       "properties": {
-        "text": { "type": "string", "description": "The message content" },
-        "authorName": { "type": "string", "description": "Name of the person who commented" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500, "description": "The message content" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100, "description": "Name of the person who commented" },
         "createdAt": { "type": "string", "format": "date-time", "description": "When the comment was made" },
-        "userId": { "type": "string", "description": "Auth ID of the user (if any)" }
+        "userId": { "type": "string", "maxLength": 128, "description": "Auth ID of the user (if any)" }
       },
       "required": ["text", "authorName", "createdAt"]
     },
@@ -17,23 +17,45 @@
       "description": "Calendar events for the public agenda",
       "type": "object",
       "properties": {
-        "date": { "type": "string", "description": "Display date" },
-        "title": { "type": "string", "description": "Name of the event" },
-        "location": { "type": "string", "description": "Where it happens" },
+        "date": { "type": "string", "minLength": 1, "maxLength": 100, "description": "Display date" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Name of the event" },
+        "location": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Where it happens" },
         "status": { "type": "string", "enum": ["Confirmado", "Em Planejamento", "Recorrente", "Ativo"] },
         "order": { "type": "number", "description": "Sort order" }
       },
       "required": ["date", "title", "location", "status"]
+    },
+    "TransparencyDocument": {
+      "title": "TransparencyDocument",
+      "description": "Public transparency portal document entry managed by authorized admins and visible across all devices",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Unique document slug ID" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Display title of the document button" },
+        "desc": { "type": "string", "maxLength": 1000, "description": "Optional summary description of the document" },
+        "tag": { "type": "string", "maxLength": 80, "description": "Short category badge label" },
+        "link": { "type": "string", "minLength": 1, "maxLength": 2048, "description": "Public URL, Google Drive share link, or local official PDF path" },
+        "backupLink": { "type": "string", "maxLength": 2048, "description": "Optional backup URL or Google Drive mirror link" },
+        "isCustom": { "type": "boolean", "description": "Whether this document was added manually via the admin panel" },
+        "order": { "type": "number", "description": "Display sort order in the transparency portal" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of the last update" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "description": "UID of the authenticated admin who saved this document" }
+      },
+      "required": ["id", "name", "desc", "tag", "link", "order", "updatedAt", "updatedBy"]
     }
   },
   "firestore": {
-    "comments": {
-      "schema": "Comment",
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
       "description": "Public feedback and messages"
     },
-    "events": {
-      "schema": "Event",
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/Event" },
       "description": "Public agenda events"
+    },
+    "/transparency_documents/{docId}": {
+      "schema": { "$ref": "#/entities/TransparencyDocument" },
+      "description": "Public transparency portal documents synced online across all devices"
     }
   }
 }

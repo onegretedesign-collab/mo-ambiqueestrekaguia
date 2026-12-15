@@ -45,11 +45,14 @@ import { parseDriveUrl, isDriveUrl } from "../utils/driveUtils";
 import { TransparencyDoc } from "../types/events";
 import { SITE_IMAGES, resolveSafeImageUrl } from "../utils/imageFallback";
 import {
-  DOCS_STORAGE_KEY,
   loadStoredDocuments,
-  saveStoredDocuments,
   clearStoredDocuments,
 } from "../utils/documentStorage";
+import {
+  subscribeToTransparencyDocuments,
+  saveTransparencyDocumentsToCloud,
+  resetTransparencyDocumentsInCloud,
+} from "../services/documentService";
 
 // --- Components ---
 
@@ -3590,36 +3593,46 @@ export default function EstrelaGuiaSite() {
     return list;
   };
 
-  const [docs, setDocs] = useState<TransparencyDoc[]>(() => {
-    try {
-      const saved = localStorage.getItem(DOCS_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const list = normalizeDocumentsList(parsed);
-          try {
-            localStorage.setItem(DOCS_STORAGE_KEY, JSON.stringify(list));
-          } catch {
-            // Ignore quota errors on initial migration; IndexedDB will handle large payloads
-          }
-          return list;
-        }
-      }
-    } catch {
-      // Ignore storage/parse errors
-    }
-    return DEFAULT_DOCUMENTS;
-  });
+  const [docs, setDocs] = useState<TransparencyDoc[]>(DEFAULT_DOCUMENTS);
+  const [pendingLocalDocs, setPendingLocalDocs] = useState<TransparencyDoc[]>([]);
 
   useEffect(() => {
     let active = true;
+
+    // Recover any documents previously saved only in this browser so the admin can publish them online in 1 click
     loadStoredDocuments().then((stored) => {
-      if (active && stored && stored.length > 0) {
-        setDocs(normalizeDocumentsList(stored));
+      if (!active || !stored || stored.length === 0) return;
+      const defaultIds = new Set(DEFAULT_DOCUMENTS.map((d) => d.id));
+      const defaultLinks = new Set(DEFAULT_DOCUMENTS.map((d) => d.link.trim()));
+      const localExtras = normalizeDocumentsList(stored).filter(
+        (d) =>
+          !d.link.startsWith("data:") &&
+          !defaultIds.has(d.id) &&
+          !defaultLinks.has(d.link.trim())
+      );
+      if (localExtras.length > 0) {
+        setPendingLocalDocs(localExtras);
       }
     });
+
+    // Subscribe to live Firestore transparency documents so all devices stay in sync online
+    const unsubscribe = subscribeToTransparencyDocuments(
+      (cloudDocs, hasCloudData) => {
+        if (!active) return;
+        if (hasCloudData && cloudDocs.length > 0) {
+          setDocs(cloudDocs);
+        } else {
+          setDocs(DEFAULT_DOCUMENTS);
+        }
+      },
+      (error) => {
+        console.error("Failed to subscribe to online transparency documents:", error);
+      }
+    );
+
     return () => {
       active = false;
+      unsubscribe();
     };
   }, []);
 
@@ -3627,12 +3640,16 @@ export default function EstrelaGuiaSite() {
   const [isDocManagerOpen, setIsDocManagerOpen] = useState(false);
 
   const handleSaveDocs = async (newDocs: TransparencyDoc[]) => {
-    setDocs(newDocs);
-    await saveStoredDocuments(newDocs);
+    const saved = await saveTransparencyDocumentsToCloud(newDocs);
+    setDocs(saved);
+    setPendingLocalDocs([]);
+    await clearStoredDocuments();
   };
 
   const handleResetDocs = async () => {
-    setDocs(DEFAULT_DOCUMENTS);
+    const resetList = await resetTransparencyDocumentsInCloud(DEFAULT_DOCUMENTS);
+    setDocs(resetList);
+    setPendingLocalDocs([]);
     await clearStoredDocuments();
   };
 
@@ -3730,6 +3747,7 @@ export default function EstrelaGuiaSite() {
         isOpen={isDocManagerOpen}
         onClose={() => setIsDocManagerOpen(false)}
         docs={docs}
+        pendingLocalDocs={pendingLocalDocs}
         onSaveDocs={handleSaveDocs}
         onResetDocs={handleResetDocs}
       />

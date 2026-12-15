@@ -6,7 +6,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Helpers
+    // Shared Hardened Primitives
     function isSignedIn() {
       return request.auth != null;
     }
@@ -16,7 +16,7 @@ service cloud.firestore {
     }
 
     function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
     function incoming() {
@@ -28,35 +28,92 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      return isVerified() && (
+        request.auth.token.email == 'onegretedesign@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
     }
 
-    // 1. Comments
+    // 1. Comments (Public Community Wall)
     match /comments/{commentId} {
       function isValidComment(data) {
         return data.keys().hasAll(['text', 'authorName', 'createdAt']) &&
-               data.keys().size() <= 4 &&
-               data.text is string && data.text.size() > 0 && data.text.size() <= 500 &&
-               data.authorName is string && data.authorName.size() > 0 && data.authorName.size() <= 100 &&
+               data.keys().hasOnly(['text', 'authorName', 'createdAt', 'userId']) &&
+               data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+               data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100 &&
                data.createdAt == request.time &&
-               (data.get('userId', null) == null || data.userId == request.auth.uid);
+               (!('userId' in data) || data.userId == null || (isSignedIn() && data.userId == request.auth.uid));
       }
 
-      allow read: if true; // Publicly viewable
+      allow get: if isValidId(commentId);
+      allow list: if true;
       allow create: if isValidId(commentId) && isValidComment(incoming());
-      allow update, delete: if isAdmin();
+      allow update: if isVerified() && isValidId(commentId) && isValidComment(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['text', 'authorName', 'createdAt', 'userId']) &&
+                       isAdmin();
+      allow delete: if isVerified() && isValidId(commentId) && isAdmin();
     }
 
-    // 2. Events
+    // 2. Events (Public Agenda)
     match /events/{eventId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      function isValidEvent(data) {
+        return data.keys().hasAll(['date', 'title', 'location', 'status']) &&
+               data.keys().hasOnly(['date', 'title', 'location', 'status', 'order', 'description', 'time', 'category', 'image', 'address', 'highlighted', 'ticketInfo']) &&
+               data.date is string && data.date.size() >= 1 && data.date.size() <= 100 &&
+               data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+               data.location is string && data.location.size() >= 1 && data.location.size() <= 200 &&
+               data.status in ['Confirmado', 'Em Planejamento', 'Recorrente', 'Ativo'] &&
+               (!('order' in data) || (data.order is number && data.order >= 0 && data.order <= 10000)) &&
+               (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
+               (!('time' in data) || (data.time is string && data.time.size() <= 80)) &&
+               (!('category' in data) || (data.category is string && data.category.size() <= 80)) &&
+               (!('image' in data) || (data.image is string && data.image.size() <= 2048)) &&
+               (!('address' in data) || (data.address is string && data.address.size() <= 300)) &&
+               (!('highlighted' in data) || data.highlighted is bool) &&
+               (!('ticketInfo' in data) || (data.ticketInfo is string && data.ticketInfo.size() <= 200));
+      }
+
+      allow get: if isValidId(eventId);
+      allow list: if true;
+      allow create: if isVerified() && isValidId(eventId) && isValidEvent(incoming()) && isAdmin();
+      allow update: if isVerified() && isValidId(eventId) && isValidEvent(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['date', 'title', 'location', 'status', 'order', 'description', 'time', 'category', 'image', 'address', 'highlighted', 'ticketInfo']) &&
+                       isAdmin();
+      allow delete: if isVerified() && isValidId(eventId) && isAdmin();
     }
 
-    // 3. Admin list (read only for system/authorized)
+    // 3. Transparency Documents (Public Read, Admin Write for Cross-Device Online Sync)
+    match /transparency_documents/{docId} {
+      function isValidTransparencyDocument(data) {
+        return data.keys().hasAll(['id', 'name', 'desc', 'tag', 'link', 'order', 'updatedAt', 'updatedBy']) &&
+               data.keys().hasOnly(['id', 'name', 'desc', 'tag', 'link', 'backupLink', 'isCustom', 'order', 'updatedAt', 'updatedBy']) &&
+               data.id is string && isValidId(data.id) && data.id == docId &&
+               data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+               data.desc is string && data.desc.size() <= 1000 &&
+               data.tag is string && data.tag.size() <= 80 &&
+               data.link is string && data.link.size() >= 1 && data.link.size() <= 2048 &&
+               (!('backupLink' in data) || (data.backupLink is string && data.backupLink.size() <= 2048)) &&
+               (!('isCustom' in data) || data.isCustom is bool) &&
+               data.order is number && data.order >= 0 && data.order <= 10000 &&
+               data.updatedAt == request.time &&
+               data.updatedBy is string && data.updatedBy == request.auth.uid;
+      }
+
+      allow get: if isValidId(docId);
+      allow list: if true;
+      allow create: if isVerified() && isValidId(docId) && isValidTransparencyDocument(incoming()) && isAdmin();
+      allow update: if isVerified() && isValidId(docId) && isValidTransparencyDocument(incoming()) &&
+                       incoming().id == existing().id &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'desc', 'tag', 'link', 'backupLink', 'isCustom', 'order', 'updatedAt', 'updatedBy']) &&
+                       isAdmin();
+      allow delete: if isVerified() && isValidId(docId) && isAdmin();
+    }
+
+    // 4. Admins (Self-Read Only, Server/Console Managed)
     match /admins/{adminId} {
-      allow read: if isSignedIn() && request.auth.uid == adminId;
-      allow write: if false; // Only manageable through console/server
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list: if false;
+      allow write: if false;
     }
   }
 }
