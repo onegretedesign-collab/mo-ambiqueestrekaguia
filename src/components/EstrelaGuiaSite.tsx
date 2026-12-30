@@ -994,7 +994,7 @@ const TransparencyPortal = ({
         {/* Portal Header */}
         <div className="mb-10 sm:mb-14 pb-8 sm:pb-10 border-b border-white/10">
           <span className="text-primary text-[10px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] mb-3 sm:mb-4 block">Institucional</span>
-          <h1 className="text-3xl sm:text-5xl md:text-7xl font-black mb-5 sm:mb-6 leading-[1.05] uppercase break-words">Portal da<br/><span className="text-primary italic">Transparência</span></h1>
+          <h1 className="text-2xl sm:text-5xl md:text-7xl font-black mb-5 sm:mb-6 leading-[1.08] uppercase break-words">Portal da<br/><span className="text-primary italic">Transparência</span></h1>
           <p className="text-white/50 max-w-2xl leading-relaxed text-sm mb-6">
             Acesso público aos documentos oficiais, estatutos e relatórios de atividades da nossa organização. Compromisso real com a comunidade e nossos apoiadores.
           </p>
@@ -1322,7 +1322,7 @@ const Navbar = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] md:hidden"
+            className="fixed inset-0 z-[100] md:hidden overflow-hidden"
           >
             <div className="absolute inset-0 bg-black/95 backdrop-blur-xl" onClick={() => setIsMenuOpen(false)} />
             <motion.div
@@ -1569,7 +1569,7 @@ const ProjectsSection = ({ onOpenOficinas }: { onOpenOficinas: (categoryId?: str
     <section id="projetos" className="py-20 sm:py-32 px-4 sm:px-6 bg-[#030303] overflow-hidden">
       <div className="max-w-7xl mx-auto text-center mb-12 sm:mb-20">
         <span className="text-primary text-[10px] font-black uppercase tracking-[0.35em] sm:tracking-[0.4em] mb-3 sm:mb-4 block">Frentes de Atuação</span>
-        <h2 className="text-3xl sm:text-5xl md:text-6xl font-black mb-5 sm:mb-6 break-words">AÇÕES QUE TRANSFORMAM</h2>
+        <h2 className="text-2xl sm:text-5xl md:text-6xl font-black mb-5 sm:mb-6 break-words">AÇÕES QUE TRANSFORMAM</h2>
         <div className="w-24 h-1 bg-primary mx-auto" />
       </div>
 
@@ -1709,7 +1709,7 @@ const VideoSection = () => {
         <button className="w-20 h-20 sm:w-24 sm:h-24 bg-primary rounded-full flex items-center justify-center text-black mb-8 sm:mb-12 mx-auto hover:scale-110 active:scale-90 transition-all shadow-2xl shadow-primary/40">
            <Music className="w-8 h-8 sm:w-10 sm:h-10 ml-1" />
         </button>
-        <h2 className="text-3xl sm:text-5xl md:text-7xl font-black mb-6 sm:mb-8 leading-tight break-words">CONHEÇA O SOM DA NOSSA RESISTÊNCIA</h2>
+        <h2 className="text-2xl sm:text-5xl md:text-7xl font-black mb-6 sm:mb-8 leading-tight break-words">CONHEÇA O SOM DA NOSSA RESISTÊNCIA</h2>
         <p className="text-base sm:text-xl text-white/50 font-light">Assista ao documentário sobre o Terno Estrela Guia e sinta a energia do Congado.</p>
       </div>
     </section>
@@ -1721,7 +1721,7 @@ const CTA = () => {
     <section className="py-20 sm:py-32 px-4 sm:px-6 bg-black text-center relative overflow-hidden">
       <div className="absolute inset-0 bg-primary/5 blur-[120px]" />
       <div className="max-w-3xl mx-auto relative z-10">
-        <h2 className="text-3xl sm:text-5xl md:text-7xl font-black mb-8 sm:mb-10 leading-[1.05] md:leading-[0.9] break-words">PRECISAMOS DA SUA<br/><span className="text-primary italic underline-offset-8">AJUDA</span> AGORA.</h2>
+        <h2 className="text-2xl sm:text-5xl md:text-7xl font-black mb-8 sm:mb-10 leading-[1.08] md:leading-[0.9] break-words">PRECISAMOS DA SUA<br/><span className="text-primary italic underline-offset-8">AJUDA</span> AGORA.</h2>
         <p className="text-base sm:text-lg text-white/40 mb-10 sm:mb-12 max-w-xl mx-auto leading-relaxed">
           Sua doação garante a manutenção da sede, compra de uniformes para as crianças e a realização da festa anual.
         </p>
@@ -2054,7 +2054,7 @@ const UpcomingEventsSection = () => {
 
         {/* Grid de Cards de Próximos Eventos */}
         {filteredEvents.length === 0 ? (
-          <div className="p-16 rounded-3xl bg-white/[0.02] border border-white/5 text-center max-w-xl mx-auto space-y-4">
+          <div className="p-6 sm:p-16 rounded-3xl bg-white/[0.02] border border-white/5 text-center max-w-xl mx-auto space-y-4">
             <Calendar className="w-12 h-12 text-primary/40 mx-auto" />
             <h3 className="text-lg font-bold text-white uppercase tracking-tight">Nenhum evento encontrado</h3>
             <p className="text-white/40 text-xs leading-relaxed">
@@ -2245,7 +2245,7 @@ const UpcomingEventsSection = () => {
         )}
 
         {/* Banner Inferior: Convite para Contratação e Participação */}
-        <div className="mt-16 p-8 md:p-10 rounded-3xl bg-linear-to-r from-white/[0.03] to-primary/5 border border-white/10 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="mt-12 sm:mt-16 p-5 sm:p-8 md:p-10 rounded-3xl bg-linear-to-r from-white/[0.03] to-primary/5 border border-white/10 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center md:text-left">
             <h4 className="text-lg md:text-xl font-black uppercase text-white tracking-tight flex items-center justify-center md:justify-start gap-2">
               <Sparkles className="w-5 h-5 text-primary" />
@@ -3109,9 +3109,9 @@ const FloatingDonationButton = ({ onOpen }: { onOpen: () => void }) => {
     <AnimatePresence>
       {show && (
         <motion.button
-          initial={{ scale: 0, opacity: 0, x: 50 }}
-          animate={{ scale: 1, opacity: 1, x: 0 }}
-          exit={{ scale: 0, opacity: 0, x: 50 }}
+          initial={{ scale: 0, opacity: 0, y: 20 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          exit={{ scale: 0, opacity: 0, y: 20 }}
           whileHover={{ scale: 1.05 }}
           whileActive={{ scale: 0.95 }}
           onClick={onOpen}
@@ -3371,7 +3371,7 @@ const ShowsEventosPage = ({
               const donateBtn = document.getElementById("floating-donation-btn");
               if (donateBtn) donateBtn.click();
             }}
-            className="bg-primary hover:bg-orange-600 text-black px-10 py-5 rounded-2xl text-xs font-black uppercase tracking-widest transition-all shadow-xl shadow-primary/10 hover:shadow-primary/30 shrink-0"
+            className="w-full sm:w-auto bg-primary hover:bg-orange-600 text-black px-6 sm:px-10 py-4 sm:py-5 rounded-2xl text-xs font-black uppercase tracking-widest transition-all shadow-xl shadow-primary/10 hover:shadow-primary/30 shrink-0 text-center"
           >
             Quero Contribuir
           </button>

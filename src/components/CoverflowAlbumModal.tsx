@@ -132,7 +132,6 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
   const items = activeAlbum?.items ?? [];
   const totalItems = items.length;
 
-  // Measure actual rendered stage width so cards are ALWAYS mathematically centered inside the modal
   useEffect(() => {
     if (!isOpen) return;
     const node = stageRef.current;
@@ -298,7 +297,7 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
         }
       }
       state.lastX = e.clientX;
-      const clamped = Math.max(-220, Math.min(220, dx));
+      const clamped = Math.max(-200, Math.min(200, dx));
       setDragOffset(clamped);
     }
   };
@@ -332,9 +331,9 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
     setDragOffset(0);
 
     if (state.lockedAxis === "x") {
-      if (dx < -38 || velocity < -0.32) {
+      if (dx < -36 || velocity < -0.3) {
         goToNext();
-      } else if (dx > 38 || velocity > 0.32) {
+      } else if (dx > 36 || velocity > 0.3) {
         goToPrev();
       }
     }
@@ -358,16 +357,19 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
   if (!isOpen || !activeAlbum) return null;
 
   const currentItem = items[activeIndex] || null;
-  const effectiveWidth = Math.min(viewportWidth, stageWidth || viewportWidth);
+  const effectiveWidth = Math.max(
+    280,
+    Math.min(viewportWidth, stageWidth || viewportWidth)
+  );
   const isMobile = viewportWidth < 640;
   const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
 
-  // Stage height guarantees header + tabs + image + arrows ALL fit cleanly on a phone screen without zooming/scrolling
+  // Compact vertical fit so header + tabs + image + arrows ALL sit cleanly inside 100dvh on phones
   const baseStageHeight = isMobile
-    ? Math.max(220, Math.min(330, Math.round(viewportHeight * 0.42)))
+    ? Math.max(210, Math.min(310, Math.round(viewportHeight * 0.4)))
     : isTablet
-      ? Math.max(290, Math.min(370, Math.round(viewportHeight * 0.44)))
-      : Math.max(320, Math.min(420, Math.round(viewportHeight * 0.46)));
+      ? Math.max(280, Math.min(365, Math.round(viewportHeight * 0.44)))
+      : Math.max(320, Math.min(415, Math.round(viewportHeight * 0.46)));
 
   const getCardDimensions = (item: CoverflowMediaItem, isCenter: boolean) => {
     const measuredRatio = imageRatios[item.id];
@@ -379,22 +381,23 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
     const ratio = measuredRatio ?? defaultRatio;
 
     if (!isCenter) {
-      const sideH = Math.round(baseStageHeight * 0.94);
+      const sideH = Math.round(baseStageHeight * 0.92);
       const sideW = isMobile
-        ? Math.min(Math.round(effectiveWidth * 0.62), 230)
+        ? Math.min(Math.round(effectiveWidth * 0.6), 215)
         : isTablet
-          ? 265
-          : 310;
+          ? 260
+          : 305;
       return { width: sideW, height: sideH };
     }
 
+    // Guaranteed symmetric margins on left & right of mobile screens
     const maxCenterW = isMobile
-      ? Math.max(200, Math.min(Math.round(effectiveWidth * 0.8), 320))
+      ? Math.max(200, Math.min(effectiveWidth - 44, 320))
       : isTablet
         ? Math.min(Math.round(effectiveWidth * 0.64), 460)
         : Math.min(Math.round(effectiveWidth * 0.54), 540);
     const minCenterW = isMobile
-      ? Math.min(Math.round(effectiveWidth * 0.62), 220)
+      ? Math.min(effectiveWidth - 96, 215)
       : 255;
     const maxCenterH = baseStageHeight;
 
@@ -402,7 +405,7 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
     const clampedW = Math.max(minCenterW, Math.min(maxCenterW, idealW));
 
     const idealH =
-      ratio > 1.35
+      ratio > 1.3
         ? Math.max(
             Math.round(clampedW / ratio),
             Math.round(maxCenterH * 0.72)
@@ -415,16 +418,16 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
 
   const centerDims = currentItem
     ? getCardDimensions(currentItem, true)
-    : { width: 280, height: baseStageHeight };
+    : { width: 260, height: baseStageHeight };
 
-  // Neighbor spacing scaled strictly from effectiveWidth & center card width so flanking cards sit symmetrically on both sides
+  // Symmetric neighbor offsets so flanking cards peek equally on left & right
   const offsetStep1 = isMobile
-    ? Math.round(Math.min(centerDims.width * 0.52, effectiveWidth * 0.36))
+    ? Math.round(Math.min(centerDims.width * 0.5, effectiveWidth * 0.35))
     : isTablet
       ? Math.round(centerDims.width * 0.58)
       : Math.round(centerDims.width * 0.62);
   const offsetStep2 = isMobile
-    ? Math.round(Math.min(centerDims.width * 0.86, effectiveWidth * 0.62))
+    ? Math.round(Math.min(centerDims.width * 0.85, effectiveWidth * 0.6))
     : isTablet
       ? Math.round(centerDims.width * 1.0)
       : Math.round(centerDims.width * 1.1);
@@ -460,9 +463,9 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
           exit={{ opacity: 0, scale: 0.98, y: 10 }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full h-[100dvh] sm:h-auto sm:max-h-[94dvh] max-w-6xl bg-[#0D1017] sm:rounded-[32px] sm:border sm:border-white/10 shadow-[0_32px_90px_rgba(0,0,0,0.85)] flex flex-col justify-between overflow-x-hidden overflow-y-auto no-scrollbar text-white"
+          className="relative w-full h-[100dvh] sm:h-auto sm:max-h-[94dvh] max-w-6xl bg-[#0D1017] sm:rounded-[32px] sm:border sm:border-white/10 shadow-[0_32px_90px_rgba(0,0,0,0.85)] flex flex-col overflow-x-hidden overflow-y-auto no-scrollbar text-white"
         >
-          {/* Clipped Ambient Subtle Orange Glow (never causes horizontal overflow on mobile!) */}
+          {/* Clipped Ambient Subtle Orange Glow */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 overflow-hidden sm:rounded-[32px]"
@@ -480,450 +483,460 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
             <X className="w-5 h-5" />
           </button>
 
-          {/* Main Centered Content Column */}
-          <div className="relative z-10 flex-1 flex flex-col items-center justify-center w-full max-w-full pt-4 sm:pt-8 pb-3 sm:pb-6 px-3 sm:px-6 overflow-x-hidden">
-            {/* 1. Centered Editorial Header */}
-            <div className="w-full text-center max-w-3xl mx-auto px-10 sm:px-12 mb-3 sm:mb-5">
-              <div className="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] sm:tracking-[0.22em] text-primary mb-1">
-                <span>{kicker}</span>
-                {summaryText && (
-                  <>
-                    <span className="text-white/25">·</span>
-                    <span className="text-white/60 tracking-wider">
-                      {summaryText}
-                    </span>
-                  </>
+          {/* Main Content Wrapper: my-auto safely centers vertically WITHOUT ever clipping top on short phones! */}
+          <div className="relative z-10 flex-1 flex flex-col w-full max-w-full px-3 sm:px-6 pt-3.5 sm:pt-7 pb-3 sm:pb-5 overflow-x-hidden">
+            <div className="my-auto flex flex-col items-center w-full max-w-full">
+              {/* 1. Centered Editorial Header */}
+              <div className="w-full text-center max-w-3xl mx-auto px-11 sm:px-14 mb-2.5 sm:mb-4">
+                <div className="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] sm:tracking-[0.22em] text-primary mb-1">
+                  <span>{kicker}</span>
+                  {summaryText && (
+                    <>
+                      <span className="text-white/25">·</span>
+                      <span className="text-white/60 tracking-wider">
+                        {summaryText}
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                <h2 className="font-display text-base sm:text-3xl md:text-[34px] font-bold tracking-tight text-white leading-[1.15] text-balance break-words">
+                  {displayTitle}
+                </h2>
+
+                {/* Preserved Metadata Line */}
+                {(activeAlbum.dateLabel ||
+                  activeAlbum.locationLabel ||
+                  activeAlbum.meta ||
+                  currentItem) && (
+                  <div className="mt-1 sm:mt-1.5 flex items-center justify-center gap-x-2 gap-y-0.5 flex-wrap text-[10px] sm:text-xs text-white/65">
+                    {activeAlbum.dateLabel && (
+                      <span className="text-primary font-semibold">
+                        {activeAlbum.dateLabel}
+                      </span>
+                    )}
+                    {activeAlbum.locationLabel && (
+                      <>
+                        {activeAlbum.dateLabel && (
+                          <span className="text-white/25">·</span>
+                        )}
+                        <span className="inline-flex items-center gap-1 max-w-full">
+                          <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary shrink-0" />
+                          <span className="truncate max-w-[190px] sm:max-w-none">
+                            {activeAlbum.locationLabel}
+                          </span>
+                        </span>
+                      </>
+                    )}
+                    {activeAlbum.meta && (
+                      <span className="text-amber-300/90 font-medium">
+                        {activeAlbum.meta}
+                      </span>
+                    )}
+                    {currentItem && (
+                      <>
+                        <span className="text-white/25">·</span>
+                        <span className="inline-flex items-center gap-1 text-white/75 font-medium">
+                          {currentItem.isVideo ? (
+                            <>
+                              <Video className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary" />
+                              <span>Vídeo</span>
+                            </>
+                          ) : (
+                            <>
+                              <ImageIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary" />
+                              <span>Foto</span>
+                            </>
+                          )}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {activeAlbum.subtitle && (
+                  <p className="mt-1 sm:mt-1.5 text-[11px] sm:text-[13px] text-white/60 leading-snug sm:leading-relaxed max-w-2xl mx-auto line-clamp-2 sm:line-clamp-3">
+                    {activeAlbum.subtitle}
+                  </p>
                 )}
               </div>
 
-              <h2 className="font-display text-lg sm:text-3xl md:text-[34px] font-bold tracking-tight text-white leading-[1.15] text-balance break-words">
-                {displayTitle}
-              </h2>
+              {/* 2. Centered Interactive Pill Filter Bar */}
+              {(albums.length > 1 || activeAlbum.externalUrl) && (
+                <div className="w-full max-w-5xl mb-2.5 sm:mb-5">
+                  <div className="flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar px-1 sm:px-2 py-1 snap-x">
+                    {albums.map((album) => {
+                      const isActive = album.id === activeAlbum.id;
+                      return (
+                        <button
+                          key={album.id}
+                          ref={(el) => {
+                            tabButtonRefs.current[album.id] = el;
+                          }}
+                          type="button"
+                          onClick={() => onSelectAlbum(album.id)}
+                          className={`snap-center shrink-0 min-h-[34px] sm:min-h-[38px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-semibold tracking-tight transition-all cursor-pointer border whitespace-nowrap inline-flex items-center gap-1.5 ${
+                            isActive
+                              ? "bg-primary text-black border-primary shadow-[0_6px_20px_rgba(255,119,0,0.35)]"
+                              : "bg-white/[0.03] text-white/75 border-white/15 hover:border-primary/60 hover:text-white hover:bg-white/[0.07]"
+                          }`}
+                        >
+                          <span>{album.tabLabel}</span>
+                          {typeof album.tabCount === "number" && (
+                            <span
+                              className={`text-[11px] tabular-nums ${
+                                isActive
+                                  ? "text-black/75 font-bold"
+                                  : "text-white/45"
+                              }`}
+                            >
+                              ({album.tabCount})
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
 
-              {/* Preserved Metadata Line */}
-              {(activeAlbum.dateLabel ||
-                activeAlbum.locationLabel ||
-                activeAlbum.meta ||
-                currentItem) && (
-                <div className="mt-1.5 flex items-center justify-center gap-x-2 gap-y-0.5 flex-wrap text-[11px] sm:text-xs text-white/65">
-                  {activeAlbum.dateLabel && (
-                    <span className="text-primary font-semibold">
-                      {activeAlbum.dateLabel}
-                    </span>
-                  )}
-                  {activeAlbum.locationLabel && (
+                    {activeAlbum.externalUrl && (
+                      <a
+                        href={activeAlbum.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="snap-center shrink-0 min-h-[34px] sm:min-h-[38px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-semibold tracking-tight bg-white/[0.04] hover:bg-white text-white hover:text-black border border-white/30 hover:border-white transition-all inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                      >
+                        <FolderOpen className="w-3.5 h-3.5" />
+                        <span>
+                          {activeAlbum.externalLabel || "Pasta no Google Drive"}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* 3. Pure Flexbox Dead-Centered Coverflow Stage */}
+              <div
+                ref={stageRef}
+                className="relative w-full overflow-hidden select-none touch-pan-y cursor-grab active:cursor-grabbing shrink-0"
+                style={{ height: `${baseStageHeight + 16}px` }}
+                onPointerDown={handleStagePointerDown}
+                onPointerMove={handleStagePointerMove}
+                onPointerUp={(e) =>
+                  finishStageDrag(e.clientX, e.currentTarget, e.pointerId)
+                }
+                onPointerCancel={(e) =>
+                  finishStageDrag(undefined, e.currentTarget, e.pointerId)
+                }
+                onPointerLeave={(e) => {
+                  if (dragStateRef.current.active) {
+                    finishStageDrag(e.clientX, e.currentTarget, e.pointerId);
+                  }
+                }}
+              >
+                {visibleOffsets.map((offset) => {
+                  const itemIdx =
+                    (activeIndex + offset + totalItems) % totalItems;
+                  const item = items[itemIdx];
+                  if (!item) return null;
+
+                  const absOffset = Math.abs(offset);
+                  const isCenter = offset === 0;
+                  const isPlayingThis = isCenter && playingVideoId === item.id;
+                  const dims = getCardDimensions(item, isCenter);
+
+                  const baseX =
+                    offset === 0
+                      ? 0
+                      : absOffset === 1
+                        ? Math.sign(offset) * offsetStep1
+                        : Math.sign(offset) * offsetStep2;
+
+                  const scale =
+                    absOffset === 0 ? 1 : absOffset === 1 ? 0.84 : 0.68;
+                  const opacity =
+                    absOffset === 0
+                      ? 1
+                      : absOffset === 1
+                        ? isMobile
+                          ? 0.52
+                          : 0.85
+                        : 0.48;
+                  const zIndex =
+                    absOffset === 0 ? 30 : absOffset === 1 ? 20 : 10;
+                  const dragMultiplier =
+                    absOffset === 0 ? 1 : absOffset === 1 ? 0.78 : 0.55;
+
+                  const measuredRatio = imageRatios[item.id];
+                  const cardRatio = dims.width / dims.height;
+                  const shouldContain =
+                    isCenter &&
+                    !item.isVideo &&
+                    (measuredRatio === undefined ||
+                      Math.abs(measuredRatio - cardRatio) > 0.12);
+
+                  return (
+                    <motion.div
+                      key={`${activeAlbum.id}-${item.id}`}
+                      initial={false}
+                      animate={{
+                        x: baseX + dragOffset * dragMultiplier,
+                        scale,
+                        opacity,
+                      }}
+                      transition={
+                        isDragging
+                          ? { duration: 0 }
+                          : {
+                              type: "spring",
+                              stiffness: 300,
+                              damping: 32,
+                              mass: 0.85,
+                            }
+                      }
+                      style={{ zIndex }}
+                      className="absolute inset-0 flex items-center justify-center pointer-events-none"
+                    >
+                      <motion.div
+                        initial={false}
+                        animate={{
+                          width: dims.width,
+                          height: dims.height,
+                        }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 280,
+                          damping: 30,
+                        }}
+                        onClick={() => {
+                          if (dragStateRef.current.moved) {
+                            dragStateRef.current.moved = false;
+                            return;
+                          }
+                          if (!isCenter) {
+                            goToIndex(itemIdx);
+                          } else if (item.isVideo && item.videoEmbedUrl) {
+                            setPlayingVideoId(item.id);
+                          } else {
+                            setIsZoomOpen(true);
+                          }
+                        }}
+                        className={`pointer-events-auto relative rounded-[20px] sm:rounded-[24px] overflow-hidden bg-[#0A0C12] transition-shadow duration-300 ${
+                          isCenter
+                            ? "ring-1 ring-primary/50 shadow-[0_18px_50px_rgba(0,0,0,0.88),0_0_32px_rgba(255,119,0,0.16)] cursor-pointer"
+                            : "ring-1 ring-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.65)] cursor-pointer"
+                        }`}
+                      >
+                        {/* Active Video Embed */}
+                        {isPlayingThis && item.videoEmbedUrl ? (
+                          <div className="relative w-full h-full bg-black flex items-center justify-center">
+                            <iframe
+                              src={item.videoEmbedUrl}
+                              className="w-full h-full border-0"
+                              allow="autoplay; encrypted-media"
+                              allowFullScreen
+                              title={item.caption || "Vídeo"}
+                            />
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setPlayingVideoId(null);
+                              }}
+                              className="absolute top-3 right-3 z-20 px-3 py-1.5 rounded-full bg-black/80 hover:bg-primary text-white hover:text-black border border-white/20 text-[11px] font-bold transition-colors cursor-pointer"
+                            >
+                              Fechar vídeo
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            {shouldContain && (
+                              <img
+                                src={item.src}
+                                alt=""
+                                aria-hidden="true"
+                                draggable={false}
+                                referrerPolicy="no-referrer"
+                                onError={(e) => {
+                                  const img = e.currentTarget;
+                                  if (
+                                    item.fallbackSrc &&
+                                    !img.dataset.fallbackUsed
+                                  ) {
+                                    img.dataset.fallbackUsed = "true";
+                                    img.src = item.fallbackSrc;
+                                  }
+                                }}
+                                className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-45 brightness-50"
+                              />
+                            )}
+
+                            <img
+                              src={item.src}
+                              alt={
+                                item.caption ||
+                                `${activeAlbum.title} — ${itemIdx + 1}`
+                              }
+                              draggable={false}
+                              loading={absOffset <= 1 ? "eager" : "lazy"}
+                              referrerPolicy="no-referrer"
+                              onLoad={(e) =>
+                                recordImageRatio(item.id, e.currentTarget)
+                              }
+                              onError={(e) => {
+                                const img = e.currentTarget;
+                                if (
+                                  item.fallbackSrc &&
+                                  !img.dataset.fallbackUsed
+                                ) {
+                                  img.dataset.fallbackUsed = "true";
+                                  img.src = item.fallbackSrc;
+                                }
+                              }}
+                              className={`relative z-10 w-full h-full transition-all duration-300 pointer-events-none ${
+                                shouldContain
+                                  ? "object-contain"
+                                  : "object-cover"
+                              } ${isCenter ? "brightness-100" : "brightness-[0.58]"}`}
+                            />
+
+                            <div className="pointer-events-none absolute inset-0 z-10 bg-linear-to-t from-black/65 via-transparent to-black/15" />
+
+                            {item.isVideo && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (!isCenter) {
+                                    goToIndex(itemIdx);
+                                  } else if (item.videoEmbedUrl) {
+                                    setPlayingVideoId(item.id);
+                                  }
+                                }}
+                                aria-label="Reproduzir vídeo"
+                                className={`absolute bottom-3.5 right-3.5 z-20 rounded-full bg-white text-black flex items-center justify-center shadow-[0_6px_20px_rgba(0,0,0,0.45)] transition-transform cursor-pointer ${
+                                  isCenter
+                                    ? "w-11 h-11 hover:scale-110 hover:bg-primary"
+                                    : "w-9 h-9 opacity-90"
+                                }`}
+                              >
+                                <Play className="w-4 h-4 fill-current ml-0.5" />
+                              </button>
+                            )}
+
+                            {isCenter && (
+                              <>
+                                <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+                                  {!item.isVideo ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleDownload(item);
+                                        }}
+                                        title="Baixar Foto"
+                                        aria-label="Baixar Foto"
+                                        className="w-9 h-9 rounded-full bg-black/65 hover:bg-primary text-white hover:text-black border border-white/15 backdrop-blur-md flex items-center justify-center transition-colors cursor-pointer"
+                                      >
+                                        <Download className="w-4 h-4" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setIsZoomOpen(true);
+                                        }}
+                                        title="Ampliar Foto"
+                                        aria-label="Ampliar Foto"
+                                        className="w-9 h-9 rounded-full bg-black/65 hover:bg-primary text-white hover:text-black border border-white/15 backdrop-blur-md flex items-center justify-center transition-colors cursor-pointer"
+                                      >
+                                        <Maximize2 className="w-4 h-4" />
+                                      </button>
+                                    </>
+                                  ) : item.externalUrl ? (
+                                    <a
+                                      href={item.externalUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      title="Abrir no Google Drive"
+                                      aria-label="Abrir no Google Drive"
+                                      className="w-9 h-9 rounded-full bg-black/65 hover:bg-primary text-white hover:text-black border border-white/15 backdrop-blur-md flex items-center justify-center transition-colors cursor-pointer"
+                                    >
+                                      <ExternalLink className="w-4 h-4" />
+                                    </a>
+                                  ) : null}
+                                </div>
+
+                                {item.caption && (
+                                  <div className="pointer-events-none absolute bottom-3 left-3.5 right-14 z-20">
+                                    <p className="text-[11px] sm:text-xs font-semibold text-white/95 drop-shadow truncate">
+                                      {item.caption}
+                                    </p>
+                                  </div>
+                                )}
+                              </>
+                            )}
+                          </>
+                        )}
+                      </motion.div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+
+              {/* 4. Bottom Circular Navigation Controls + Counter */}
+              <div className="mt-2.5 sm:mt-4 flex flex-col items-center gap-1.5 sm:gap-2">
+                {totalItems > 1 && (
+                  <div className="flex items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={goToPrev}
+                      aria-label="Anterior"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border border-white/25 bg-white/[0.04] hover:bg-primary hover:border-primary text-white hover:text-black flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goToNext}
+                      aria-label="Próximo"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border border-white/25 bg-white/[0.04] hover:bg-primary hover:border-primary text-white hover:text-black flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                    >
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-center gap-2 text-[11px] sm:text-xs text-white/55 tabular-nums">
+                  <span>
+                    Item{" "}
+                    <strong className="text-primary font-bold">
+                      {totalItems > 0 ? activeIndex + 1 : 0}
+                    </strong>{" "}
+                    de {totalItems}
+                  </span>
+                  {totalItems > 1 && (
                     <>
-                      {activeAlbum.dateLabel && (
-                        <span className="text-white/25">·</span>
-                      )}
-                      <span className="inline-flex items-center gap-1 max-w-full">
-                        <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary shrink-0" />
-                        <span className="truncate max-w-[210px] sm:max-w-none">
-                          {activeAlbum.locationLabel}
+                      <span className="text-white/25">·</span>
+                      <span className="inline-flex items-center gap-1 text-white/45">
+                        <Hand className="w-3.5 h-3.5 text-primary/80 sm:hidden" />
+                        <span className="sm:hidden">Deslize com o dedo</span>
+                        <span className="hidden sm:inline">
+                          Arraste ou use as setas
                         </span>
                       </span>
                     </>
                   )}
-                  {activeAlbum.meta && (
-                    <span className="text-amber-300/90 font-medium">
-                      {activeAlbum.meta}
-                    </span>
-                  )}
-                  {currentItem && (
-                    <>
-                      <span className="text-white/25">·</span>
-                      <span className="inline-flex items-center gap-1 text-white/75 font-medium">
-                        {currentItem.isVideo ? (
-                          <>
-                            <Video className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary" />
-                            <span>Vídeo</span>
-                          </>
-                        ) : (
-                          <>
-                            <ImageIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary" />
-                            <span>Foto</span>
-                          </>
-                        )}
-                      </span>
-                    </>
-                  )}
                 </div>
-              )}
-
-              {activeAlbum.subtitle && (
-                <p className="mt-1.5 text-[11px] sm:text-[13px] text-white/60 leading-snug sm:leading-relaxed max-w-2xl mx-auto line-clamp-2 sm:line-clamp-3">
-                  {activeAlbum.subtitle}
-                </p>
-              )}
-            </div>
-
-            {/* 2. Centered Interactive Pill Filter Bar */}
-            {(albums.length > 1 || activeAlbum.externalUrl) && (
-              <div className="w-full max-w-5xl mb-3 sm:mb-6">
-                <div className="flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar px-1 sm:px-2 py-1 snap-x">
-                  {albums.map((album) => {
-                    const isActive = album.id === activeAlbum.id;
-                    return (
-                      <button
-                        key={album.id}
-                        ref={(el) => {
-                          tabButtonRefs.current[album.id] = el;
-                        }}
-                        type="button"
-                        onClick={() => onSelectAlbum(album.id)}
-                        className={`snap-center shrink-0 min-h-[36px] sm:min-h-[38px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-semibold tracking-tight transition-all cursor-pointer border whitespace-nowrap inline-flex items-center gap-1.5 ${
-                          isActive
-                            ? "bg-primary text-black border-primary shadow-[0_6px_20px_rgba(255,119,0,0.35)]"
-                            : "bg-white/[0.03] text-white/75 border-white/15 hover:border-primary/60 hover:text-white hover:bg-white/[0.07]"
-                        }`}
-                      >
-                        <span>{album.tabLabel}</span>
-                        {typeof album.tabCount === "number" && (
-                          <span
-                            className={`text-[11px] tabular-nums ${
-                              isActive
-                                ? "text-black/75 font-bold"
-                                : "text-white/45"
-                            }`}
-                          >
-                            ({album.tabCount})
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-
-                  {activeAlbum.externalUrl && (
-                    <a
-                      href={activeAlbum.externalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="snap-center shrink-0 min-h-[36px] sm:min-h-[38px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-semibold tracking-tight bg-white/[0.04] hover:bg-white text-white hover:text-black border border-white/30 hover:border-white transition-all inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-                    >
-                      <FolderOpen className="w-3.5 h-3.5" />
-                      <span>
-                        {activeAlbum.externalLabel || "Pasta no Google Drive"}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* 3. Mathematically Dead-Centered Layered Coverflow Stage */}
-            <div
-              ref={stageRef}
-              className="relative w-full overflow-hidden select-none touch-pan-y cursor-grab active:cursor-grabbing shrink-0"
-              style={{ height: `${baseStageHeight + 20}px` }}
-              onPointerDown={handleStagePointerDown}
-              onPointerMove={handleStagePointerMove}
-              onPointerUp={(e) =>
-                finishStageDrag(e.clientX, e.currentTarget, e.pointerId)
-              }
-              onPointerCancel={(e) =>
-                finishStageDrag(undefined, e.currentTarget, e.pointerId)
-              }
-              onPointerLeave={(e) => {
-                if (dragStateRef.current.active) {
-                  finishStageDrag(e.clientX, e.currentTarget, e.pointerId);
-                }
-              }}
-            >
-              {visibleOffsets.map((offset) => {
-                const itemIdx = (activeIndex + offset + totalItems) % totalItems;
-                const item = items[itemIdx];
-                if (!item) return null;
-
-                const absOffset = Math.abs(offset);
-                const isCenter = offset === 0;
-                const isPlayingThis = isCenter && playingVideoId === item.id;
-                const dims = getCardDimensions(item, isCenter);
-
-                const baseX =
-                  offset === 0
-                    ? 0
-                    : absOffset === 1
-                      ? Math.sign(offset) * offsetStep1
-                      : Math.sign(offset) * offsetStep2;
-
-                const scale =
-                  absOffset === 0 ? 1 : absOffset === 1 ? 0.84 : 0.68;
-                const opacity =
-                  absOffset === 0
-                    ? 1
-                    : absOffset === 1
-                      ? isMobile
-                        ? 0.58
-                        : 0.85
-                      : 0.48;
-                const zIndex = absOffset === 0 ? 30 : absOffset === 1 ? 20 : 10;
-                const dragMultiplier =
-                  absOffset === 0 ? 1 : absOffset === 1 ? 0.78 : 0.55;
-
-                const measuredRatio = imageRatios[item.id];
-                const cardRatio = dims.width / dims.height;
-                const shouldContain =
-                  isCenter &&
-                  !item.isVideo &&
-                  (measuredRatio === undefined ||
-                    Math.abs(measuredRatio - cardRatio) > 0.12);
-
-                return (
-                  <motion.div
-                    key={`${activeAlbum.id}-${item.id}`}
-                    initial={false}
-                    animate={{
-                      x: baseX - dims.width / 2 + dragOffset * dragMultiplier,
-                      y: -dims.height / 2,
-                      width: dims.width,
-                      height: dims.height,
-                      scale,
-                      opacity,
-                      zIndex,
-                    }}
-                    transition={
-                      isDragging
-                        ? { duration: 0 }
-                        : {
-                            type: "spring",
-                            stiffness: 300,
-                            damping: 32,
-                            mass: 0.85,
-                          }
-                    }
-                    style={{
-                      position: "absolute",
-                      left: "50%",
-                      top: "50%",
-                      transformOrigin: "center center",
-                      zIndex,
-                    }}
-                    onClick={() => {
-                      if (dragStateRef.current.moved) {
-                        dragStateRef.current.moved = false;
-                        return;
-                      }
-                      if (!isCenter) {
-                        goToIndex(itemIdx);
-                      } else if (item.isVideo && item.videoEmbedUrl) {
-                        setPlayingVideoId(item.id);
-                      } else {
-                        setIsZoomOpen(true);
-                      }
-                    }}
-                    className={`rounded-[22px] sm:rounded-[24px] overflow-hidden bg-[#0A0C12] transition-shadow duration-300 ${
-                      isCenter
-                        ? "ring-1 ring-primary/50 shadow-[0_20px_55px_rgba(0,0,0,0.88),0_0_36px_rgba(255,119,0,0.16)] cursor-pointer"
-                        : "ring-1 ring-white/10 shadow-[0_14px_35px_rgba(0,0,0,0.65)] cursor-pointer"
-                    }`}
-                  >
-                    {/* Active Video Embed */}
-                    {isPlayingThis && item.videoEmbedUrl ? (
-                      <div className="relative w-full h-full bg-black flex items-center justify-center">
-                        <iframe
-                          src={item.videoEmbedUrl}
-                          className="w-full h-full border-0"
-                          allow="autoplay; encrypted-media"
-                          allowFullScreen
-                          title={item.caption || "Vídeo"}
-                        />
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPlayingVideoId(null);
-                          }}
-                          className="absolute top-3 right-3 z-20 px-3 py-1.5 rounded-full bg-black/80 hover:bg-primary text-white hover:text-black border border-white/20 text-[11px] font-bold transition-colors cursor-pointer"
-                        >
-                          Fechar vídeo
-                        </button>
-                      </div>
-                    ) : (
-                      <>
-                        {shouldContain && (
-                          <img
-                            src={item.src}
-                            alt=""
-                            aria-hidden="true"
-                            draggable={false}
-                            referrerPolicy="no-referrer"
-                            onError={(e) => {
-                              const img = e.currentTarget;
-                              if (
-                                item.fallbackSrc &&
-                                !img.dataset.fallbackUsed
-                              ) {
-                                img.dataset.fallbackUsed = "true";
-                                img.src = item.fallbackSrc;
-                              }
-                            }}
-                            className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-45 brightness-50"
-                          />
-                        )}
-
-                        <img
-                          src={item.src}
-                          alt={
-                            item.caption ||
-                            `${activeAlbum.title} — ${itemIdx + 1}`
-                          }
-                          draggable={false}
-                          loading={absOffset <= 1 ? "eager" : "lazy"}
-                          referrerPolicy="no-referrer"
-                          onLoad={(e) =>
-                            recordImageRatio(item.id, e.currentTarget)
-                          }
-                          onError={(e) => {
-                            const img = e.currentTarget;
-                            if (
-                              item.fallbackSrc &&
-                              !img.dataset.fallbackUsed
-                            ) {
-                              img.dataset.fallbackUsed = "true";
-                              img.src = item.fallbackSrc;
-                            }
-                          }}
-                          className={`relative z-10 w-full h-full transition-all duration-300 pointer-events-none ${
-                            shouldContain ? "object-contain" : "object-cover"
-                          } ${isCenter ? "brightness-100" : "brightness-[0.58]"}`}
-                        />
-
-                        <div className="pointer-events-none absolute inset-0 z-10 bg-linear-to-t from-black/65 via-transparent to-black/15" />
-
-                        {item.isVideo && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (!isCenter) {
-                                goToIndex(itemIdx);
-                              } else if (item.videoEmbedUrl) {
-                                setPlayingVideoId(item.id);
-                              }
-                            }}
-                            aria-label="Reproduzir vídeo"
-                            className={`absolute bottom-3.5 right-3.5 z-20 rounded-full bg-white text-black flex items-center justify-center shadow-[0_6px_20px_rgba(0,0,0,0.45)] transition-transform cursor-pointer ${
-                              isCenter
-                                ? "w-11 h-11 hover:scale-110 hover:bg-primary"
-                                : "w-9 h-9 opacity-90"
-                            }`}
-                          >
-                            <Play className="w-4 h-4 fill-current ml-0.5" />
-                          </button>
-                        )}
-
-                        {isCenter && (
-                          <>
-                            <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
-                              {!item.isVideo ? (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleDownload(item);
-                                    }}
-                                    title="Baixar Foto"
-                                    aria-label="Baixar Foto"
-                                    className="w-9 h-9 rounded-full bg-black/65 hover:bg-primary text-white hover:text-black border border-white/15 backdrop-blur-md flex items-center justify-center transition-colors cursor-pointer"
-                                  >
-                                    <Download className="w-4 h-4" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setIsZoomOpen(true);
-                                    }}
-                                    title="Ampliar Foto"
-                                    aria-label="Ampliar Foto"
-                                    className="w-9 h-9 rounded-full bg-black/65 hover:bg-primary text-white hover:text-black border border-white/15 backdrop-blur-md flex items-center justify-center transition-colors cursor-pointer"
-                                  >
-                                    <Maximize2 className="w-4 h-4" />
-                                  </button>
-                                </>
-                              ) : item.externalUrl ? (
-                                <a
-                                  href={item.externalUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  onClick={(e) => e.stopPropagation()}
-                                  title="Abrir no Google Drive"
-                                  aria-label="Abrir no Google Drive"
-                                  className="w-9 h-9 rounded-full bg-black/65 hover:bg-primary text-white hover:text-black border border-white/15 backdrop-blur-md flex items-center justify-center transition-colors cursor-pointer"
-                                >
-                                  <ExternalLink className="w-4 h-4" />
-                                </a>
-                              ) : null}
-                            </div>
-
-                            {item.caption && (
-                              <div className="pointer-events-none absolute bottom-3 left-3.5 right-14 z-20">
-                                <p className="text-[11px] sm:text-xs font-semibold text-white/95 drop-shadow truncate">
-                                  {item.caption}
-                                </p>
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </>
-                    )}
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            {/* 4. Bottom Circular Navigation Controls + Counter */}
-            <div className="mt-3 sm:mt-5 flex flex-col items-center gap-1.5 sm:gap-2">
-              {totalItems > 1 && (
-                <div className="flex items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={goToPrev}
-                    aria-label="Anterior"
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border border-white/25 bg-white/[0.04] hover:bg-primary hover:border-primary text-white hover:text-black flex items-center justify-center transition-all active:scale-95 cursor-pointer"
-                  >
-                    <ArrowLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={goToNext}
-                    aria-label="Próximo"
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border border-white/25 bg-white/[0.04] hover:bg-primary hover:border-primary text-white hover:text-black flex items-center justify-center transition-all active:scale-95 cursor-pointer"
-                  >
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              )}
-
-              <div className="flex items-center justify-center gap-2 text-[11px] sm:text-xs text-white/55 tabular-nums">
-                <span>
-                  Item{" "}
-                  <strong className="text-primary font-bold">
-                    {totalItems > 0 ? activeIndex + 1 : 0}
-                  </strong>{" "}
-                  de {totalItems}
-                </span>
-                {totalItems > 1 && (
-                  <>
-                    <span className="text-white/25">·</span>
-                    <span className="inline-flex items-center gap-1 text-white/45">
-                      <Hand className="w-3.5 h-3.5 text-primary/80 sm:hidden" />
-                      <span className="sm:hidden">Deslize com o dedo</span>
-                      <span className="hidden sm:inline">
-                        Arraste ou use as setas
-                      </span>
-                    </span>
-                  </>
-                )}
               </div>
             </div>
           </div>
 
-          {/* Institutional Footer (preserved verbatim) */}
+          {/* Institutional Footer */}
           {(footerLeft || footerRight) && (
-            <div className="relative z-10 px-4 sm:px-8 py-2.5 sm:py-3 border-t border-white/[0.07] bg-black/40 flex flex-col sm:flex-row items-center justify-between gap-1 text-[10px] sm:text-[11px] text-white/50 shrink-0 text-center sm:text-left">
+            <div className="relative z-10 px-4 sm:px-8 py-2 sm:py-3 border-t border-white/[0.07] bg-black/40 flex flex-col sm:flex-row items-center justify-between gap-1 text-[10px] sm:text-[11px] text-white/50 shrink-0 text-center sm:text-left">
               {footerLeft && <span className="leading-snug">{footerLeft}</span>}
               {footerRight && (
                 <span className="font-mono text-primary font-bold">
