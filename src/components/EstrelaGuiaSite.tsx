@@ -1569,7 +1569,7 @@ const ProjectsSection = ({ onOpenOficinas }: { onOpenOficinas: (categoryId?: str
     <section id="projetos" className="py-20 sm:py-32 px-4 sm:px-6 bg-[#030303] overflow-hidden">
       <div className="max-w-7xl mx-auto text-center mb-12 sm:mb-20">
         <span className="text-primary text-[10px] font-black uppercase tracking-[0.35em] sm:tracking-[0.4em] mb-3 sm:mb-4 block">Frentes de Atuação</span>
-        <h2 className="text-2xl sm:text-5xl md:text-6xl font-black mb-5 sm:mb-6 leading-tight break-words text-balance">AÇÕES QUE TRANSFORMAM</h2>
+        <h2 className="text-[22px] sm:text-4xl md:text-6xl font-black mb-5 sm:mb-6 leading-tight max-w-full break-words text-balance">AÇÕES QUE TRANSFORMAM</h2>
         <div className="w-24 h-1 bg-primary mx-auto" />
       </div>
 
@@ -3114,10 +3114,10 @@ const FloatingDonationButton = ({
           onClick={onOpen}
           aria-label="Doar Agora"
           title="Doar Agora"
-          className="fixed bottom-4 right-4 sm:bottom-7 sm:right-7 z-40 h-12 min-w-[48px] px-3 sm:h-14 sm:min-w-[56px] sm:px-4 bg-primary hover:bg-orange-500 text-black rounded-full shadow-[0_8px_28px_rgba(255,119,0,0.45)] ring-2 ring-black/60 flex items-center justify-center group cursor-pointer transition-colors"
+          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] md:bottom-8 md:right-8 z-40 w-12 h-12 p-0 md:w-auto md:h-14 md:min-w-[56px] md:px-4 bg-primary hover:bg-orange-500 text-black rounded-full shadow-[0_8px_28px_rgba(255,119,0,0.45)] ring-2 ring-black/60 flex items-center justify-center group cursor-pointer transition-colors"
           id="floating-donation-btn"
         >
-          <Heart className="w-5 h-5 sm:w-6 sm:h-6 fill-current shrink-0 transition-transform group-hover:scale-110" />
+          <Heart className="w-5 h-5 md:w-6 md:h-6 fill-current shrink-0 transition-transform group-hover:scale-110" />
           <span className="hidden md:inline-block max-w-0 md:group-hover:max-w-[110px] md:group-hover:ml-2.5 transition-all duration-300 overflow-hidden whitespace-nowrap font-black uppercase text-[10px] tracking-widest">
             Doar Agora
           </span>
@@ -3690,6 +3690,7 @@ export default function EstrelaGuiaSite() {
   };
 
   return (
+    <>
     <div className="bg-black min-h-screen w-full overflow-x-clip selection:bg-primary selection:text-black">
       <TopBar />
       <Navbar 
@@ -3744,19 +3745,6 @@ export default function EstrelaGuiaSite() {
         </AnimatePresence>
       </main>
       <Footer />
-      <FloatingDonationButton
-        onOpen={() => setIsDonationOpen(true)}
-        hidden={
-          isCommentsOpen ||
-          isDonationOpen ||
-          isImpactReportOpen ||
-          !!activePdf ||
-          isOficinasOpen ||
-          selectedGalleryId !== null ||
-          isAdminLoginOpen ||
-          isDocManagerOpen
-        }
-      />
       <CommentModal isOpen={isCommentsOpen} onClose={() => setIsCommentsOpen(false)} />
       <DonationModal isOpen={isDonationOpen} onClose={() => setIsDonationOpen(false)} />
       <ImpactReportModal 
@@ -3798,5 +3786,19 @@ export default function EstrelaGuiaSite() {
         onResetDocs={handleResetDocs}
       />
     </div>
+    <FloatingDonationButton
+      onOpen={() => setIsDonationOpen(true)}
+      hidden={
+        isCommentsOpen ||
+        isDonationOpen ||
+        isImpactReportOpen ||
+        !!activePdf ||
+        isOficinasOpen ||
+        selectedGalleryId !== null ||
+        isAdminLoginOpen ||
+        isDocManagerOpen
+      }
+    />
+    </>
   );
 }
