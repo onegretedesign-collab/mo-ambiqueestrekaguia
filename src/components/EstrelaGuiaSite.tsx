@@ -994,7 +994,7 @@ const TransparencyPortal = ({
         {/* Portal Header */}
         <div className="mb-10 sm:mb-14 pb-8 sm:pb-10 border-b border-white/10">
           <span className="text-primary text-[10px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] mb-3 sm:mb-4 block">Institucional</span>
-          <h1 className="text-2xl sm:text-5xl md:text-7xl font-black mb-5 sm:mb-6 leading-[1.08] uppercase break-words">Portal da<br/><span className="text-primary italic">Transparência</span></h1>
+          <h1 className="text-2xl sm:text-5xl md:text-7xl font-black mb-5 sm:mb-6 leading-[1.1] uppercase break-words text-balance">Portal da<br/><span className="text-primary italic">Transparência</span></h1>
           <p className="text-white/50 max-w-2xl leading-relaxed text-sm mb-6">
             Acesso público aos documentos oficiais, estatutos e relatórios de atividades da nossa organização. Compromisso real com a comunidade e nossos apoiadores.
           </p>
@@ -1409,7 +1409,7 @@ const Hero = ({
           <span className="inline-block px-3.5 sm:px-4 py-1.5 rounded-full bg-primary/15 border border-primary/25 text-primary text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-4 sm:mb-6">
             Cultura Viva e Transformação Social
           </span>
-          <h1 className="text-3xl sm:text-5xl md:text-7xl font-black mb-4 leading-[1.08] text-white uppercase tracking-tighter break-words">
+          <h1 className="text-[26px] sm:text-5xl md:text-7xl font-black mb-4 leading-[1.1] text-white uppercase tracking-tighter break-words text-balance">
             AJUDE A <span className="text-primary">PRESERVAR</span> NOSSA HISTÓRIA
           </h1>
           <p className="text-xs sm:text-sm text-white/70 sm:text-white/55 mb-6 sm:mb-8 font-light leading-relaxed max-w-md">
@@ -1491,7 +1491,7 @@ const AboutSection = ({ onOpenImpactReport }: { onOpenImpactReport: () => void }
           
           <div className="mb-12 sm:mb-20">
             <span className="text-primary text-[10px] font-black uppercase tracking-[0.35em] sm:tracking-[0.4em] mb-3 sm:mb-4 block">Quem Somos</span>
-            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black mb-8 sm:mb-12 leading-tight uppercase tracking-tighter text-white">
+            <h2 className="text-2xl sm:text-5xl md:text-6xl font-black mb-8 sm:mb-12 leading-tight uppercase tracking-tighter text-white text-balance">
               História e <span className="text-primary italic">Resistência</span>
             </h2>
           </div>
@@ -1569,7 +1569,7 @@ const ProjectsSection = ({ onOpenOficinas }: { onOpenOficinas: (categoryId?: str
     <section id="projetos" className="py-20 sm:py-32 px-4 sm:px-6 bg-[#030303] overflow-hidden">
       <div className="max-w-7xl mx-auto text-center mb-12 sm:mb-20">
         <span className="text-primary text-[10px] font-black uppercase tracking-[0.35em] sm:tracking-[0.4em] mb-3 sm:mb-4 block">Frentes de Atuação</span>
-        <h2 className="text-2xl sm:text-5xl md:text-6xl font-black mb-5 sm:mb-6 break-words">AÇÕES QUE TRANSFORMAM</h2>
+        <h2 className="text-2xl sm:text-5xl md:text-6xl font-black mb-5 sm:mb-6 leading-tight break-words text-balance">AÇÕES QUE TRANSFORMAM</h2>
         <div className="w-24 h-1 bg-primary mx-auto" />
       </div>
 
@@ -1600,7 +1600,7 @@ const ProjectsSection = ({ onOpenOficinas }: { onOpenOficinas: (categoryId?: str
                 </span>
               </div>
               <div className="absolute bottom-5 left-5 right-5 sm:bottom-8 sm:left-8 sm:right-8">
-                 <h3 className="text-2xl sm:text-3xl font-black mb-2 sm:mb-3 group-hover:text-primary transition-colors">{p.title}</h3>
+                 <h3 className="text-xl sm:text-2xl md:text-3xl font-black mb-2 sm:mb-3 leading-tight group-hover:text-primary transition-colors">{p.title}</h3>
                  <p className="text-white/70 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-5">{p.desc}</p>
                  {p.isOficinas && (
                    <button
@@ -1709,7 +1709,7 @@ const VideoSection = () => {
         <button className="w-20 h-20 sm:w-24 sm:h-24 bg-primary rounded-full flex items-center justify-center text-black mb-8 sm:mb-12 mx-auto hover:scale-110 active:scale-90 transition-all shadow-2xl shadow-primary/40">
            <Music className="w-8 h-8 sm:w-10 sm:h-10 ml-1" />
         </button>
-        <h2 className="text-2xl sm:text-5xl md:text-7xl font-black mb-6 sm:mb-8 leading-tight break-words">CONHEÇA O SOM DA NOSSA RESISTÊNCIA</h2>
+        <h2 className="text-2xl sm:text-5xl md:text-7xl font-black mb-6 sm:mb-8 leading-tight break-words text-balance">CONHEÇA O SOM DA NOSSA RESISTÊNCIA</h2>
         <p className="text-base sm:text-xl text-white/50 font-light">Assista ao documentário sobre o Terno Estrela Guia e sinta a energia do Congado.</p>
       </div>
     </section>
@@ -1721,7 +1721,7 @@ const CTA = () => {
     <section className="py-20 sm:py-32 px-4 sm:px-6 bg-black text-center relative overflow-hidden">
       <div className="absolute inset-0 bg-primary/5 blur-[120px]" />
       <div className="max-w-3xl mx-auto relative z-10">
-        <h2 className="text-2xl sm:text-5xl md:text-7xl font-black mb-8 sm:mb-10 leading-[1.08] md:leading-[0.9] break-words">PRECISAMOS DA SUA<br/><span className="text-primary italic underline-offset-8">AJUDA</span> AGORA.</h2>
+        <h2 className="text-2xl sm:text-5xl md:text-7xl font-black mb-8 sm:mb-10 leading-[1.1] md:leading-[0.95] break-words text-balance">PRECISAMOS DA SUA<br/><span className="text-primary italic underline-offset-8">AJUDA</span> AGORA.</h2>
         <p className="text-base sm:text-lg text-white/40 mb-10 sm:mb-12 max-w-xl mx-auto leading-relaxed">
           Sua doação garante a manutenção da sede, compra de uniformes para as crianças e a realização da festa anual.
         </p>
@@ -1985,7 +1985,7 @@ const UpcomingEventsSection = () => {
               <Sparkles className="w-3 h-3 text-primary" />
               Apresentações & Cortejos
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-white font-display">
+            <h2 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-white font-display leading-tight text-balance">
               PRÓXIMOS <span className="text-primary italic">EVENTOS</span>
             </h2>
             <p className="text-white/60 text-sm md:text-base leading-relaxed font-light">
@@ -2447,7 +2447,7 @@ const Agenda = () => {
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center gap-4 mb-10 sm:mb-16">
           <div className="w-2 h-10 sm:h-12 bg-primary rounded-full shrink-0" />
-          <h2 className="text-3xl sm:text-4xl font-bold uppercase tracking-tight font-display">Agenda Pública</h2>
+          <h2 className="text-2xl sm:text-4xl font-bold uppercase tracking-tight font-display leading-tight">Agenda Pública</h2>
         </div>
         
         {/* Desktop Table View */}
@@ -2668,7 +2668,7 @@ const Gallery = ({ onOpenGallery }: { onOpenGallery: (id: number) => void }) => 
             <div className="w-2 h-12 sm:h-16 bg-primary rounded-full shadow-[0_0_20px_rgba(255,165,0,0.3)] shrink-0" />
             <div>
               <span className="text-primary text-[10px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] mb-1.5 sm:mb-2 block">Memórias Coletivas</span>
-              <h2 className="text-3xl sm:text-4xl md:text-6xl font-black uppercase tracking-tighter">Álbuns de Eventos</h2>
+              <h2 className="text-2xl sm:text-4xl md:text-6xl font-black uppercase tracking-tighter leading-tight text-balance">Álbuns de Eventos</h2>
             </div>
           </div>
           <p className="text-white/40 text-sm max-w-sm font-medium leading-relaxed">
@@ -2825,7 +2825,7 @@ const TeamSection = () => {
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center gap-4 mb-10 sm:mb-16">
             <div className="w-2 h-10 sm:h-12 bg-primary rounded-full shrink-0" />
-            <h2 className="text-3xl sm:text-4xl font-bold font-display uppercase tracking-wider sm:tracking-widest">Equipe Diretiva</h2>
+            <h2 className="text-2xl sm:text-4xl font-bold font-display uppercase tracking-wider sm:tracking-widest leading-tight">Equipe Diretiva</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {team.map((member, i) => (
@@ -2852,7 +2852,7 @@ const TeamSection = () => {
                     </div>
                   </div>
                 )}
-                <h3 className="text-2xl font-black text-white mb-2 uppercase tracking-tighter">{member.name}</h3>
+                <h3 className="text-xl sm:text-2xl font-black text-white mb-2 uppercase tracking-tighter leading-tight">{member.name}</h3>
                 <p className="text-primary text-[10px] font-black uppercase tracking-[0.3em] mb-6">{member.role}</p>
                 <p className="text-white/40 text-sm leading-relaxed font-light">{member.bio}</p>
               </motion.div>
@@ -2869,7 +2869,7 @@ const Interactivity = ({ onOpenComments }: { onOpenComments: () => void }) => {
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center gap-4 mb-10 sm:mb-16">
           <div className="w-2 h-10 sm:h-12 bg-primary rounded-full shrink-0" />
-          <h2 className="text-2xl sm:text-4xl font-bold">Interatividade e Funcionalidades</h2>
+          <h2 className="text-2xl sm:text-4xl font-bold leading-tight text-balance">Interatividade e Funcionalidades</h2>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
@@ -2940,7 +2940,7 @@ const ManagementRecords = () => {
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center gap-4 mb-10 sm:mb-16">
           <div className="w-2 h-10 sm:h-12 bg-primary rounded-full shrink-0" />
-          <h2 className="text-2xl sm:text-4xl font-bold">Reconhecimentos e Impacto</h2>
+          <h2 className="text-2xl sm:text-4xl font-bold leading-tight text-balance">Reconhecimentos e Impacto</h2>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
@@ -2977,7 +2977,7 @@ const DonationModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
         className="relative w-full max-w-lg bg-[#111] rounded-3xl border border-white/10 p-6 sm:p-10 overflow-hidden max-h-[90dvh] overflow-y-auto"
       >
         <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-bl-full" />
-        <h3 className="text-3xl font-black mb-6">Apoie o <span className="text-primary italic">Estrela Guia</span></h3>
+        <h3 className="text-2xl sm:text-3xl font-black mb-6 leading-tight">Apoie o <span className="text-primary italic">Estrela Guia</span></h3>
         <p className="text-white/50 mb-8 leading-relaxed">Sua doação ajuda a manter nossa sede e projetos sociais vivos. Escolha um método:</p>
         
         <div className="space-y-4">
@@ -3028,7 +3028,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="py-16 sm:py-20 px-4 sm:px-6 border-t border-white/5 bg-black overflow-hidden">
+    <footer className="pt-16 pb-24 sm:py-20 px-4 sm:px-6 border-t border-white/5 bg-black overflow-hidden">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 sm:gap-16 mb-14 sm:mb-20">
           <div>
@@ -3094,32 +3094,31 @@ const Footer = () => {
   );
 };
 
-const FloatingDonationButton = ({ onOpen }: { onOpen: () => void }) => {
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setShow(window.scrollY > 400);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
+const FloatingDonationButton = ({
+  onOpen,
+  hidden = false,
+}: {
+  onOpen: () => void;
+  hidden?: boolean;
+}) => {
   return (
     <AnimatePresence>
-      {show && (
+      {!hidden && (
         <motion.button
-          initial={{ scale: 0, opacity: 0, y: 20 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0, opacity: 0, y: 20 }}
-          whileHover={{ scale: 1.05 }}
-          whileActive={{ scale: 0.95 }}
+          type="button"
+          initial={{ scale: 0.85, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ scale: 0.85, opacity: 0 }}
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.94 }}
           onClick={onOpen}
-          className="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-[100] bg-primary text-black p-4 sm:p-5 rounded-full shadow-[0_0_50px_rgba(255,165,0,0.4)] flex items-center justify-center group"
+          aria-label="Doar Agora"
+          title="Doar Agora"
+          className="fixed bottom-4 right-4 sm:bottom-7 sm:right-7 z-40 h-12 min-w-[48px] px-3 sm:h-14 sm:min-w-[56px] sm:px-4 bg-primary hover:bg-orange-500 text-black rounded-full shadow-[0_8px_28px_rgba(255,119,0,0.45)] ring-2 ring-black/60 flex items-center justify-center group cursor-pointer transition-colors"
           id="floating-donation-btn"
         >
-          <Heart className="w-5 h-5 sm:w-6 sm:h-6 fill-current group-hover:scale-110 transition-transform" />
-          <span className="max-w-0 group-hover:max-w-xs group-hover:ml-3 transition-all duration-500 overflow-hidden whitespace-nowrap font-black uppercase text-[10px] tracking-widest">
+          <Heart className="w-5 h-5 sm:w-6 sm:h-6 fill-current shrink-0 transition-transform group-hover:scale-110" />
+          <span className="hidden md:inline-block max-w-0 md:group-hover:max-w-[110px] md:group-hover:ml-2.5 transition-all duration-300 overflow-hidden whitespace-nowrap font-black uppercase text-[10px] tracking-widest">
             Doar Agora
           </span>
         </motion.button>
@@ -3226,7 +3225,7 @@ const ShowsEventosPage = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
-      className="py-12 sm:py-16 md:py-28 px-4 sm:px-6 bg-[#030303] min-h-screen text-white font-sans overflow-x-clip"
+      className="pt-12 pb-24 sm:py-16 md:py-28 px-4 sm:px-6 bg-[#030303] min-h-screen text-white font-sans overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto">
         {/* Voltar bar */}
@@ -3243,10 +3242,10 @@ const ShowsEventosPage = ({
 
         {/* Heading */}
         <div className="flex items-center gap-4 sm:gap-6 mb-14 sm:mb-24">
-          <div className="w-2 sm:w-2.5 h-14 sm:h-20 bg-primary rounded-full shadow-[0_0_20px_rgba(255,165,0,0.5)] shrink-0" />
+          <div className="w-2 sm:w-2.5 h-12 sm:h-20 bg-primary rounded-full shadow-[0_0_20px_rgba(255,165,0,0.5)] shrink-0" />
           <div>
-            <span className="text-primary text-[10px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] block mb-1.5 sm:mb-2">Programações e Vivências</span>
-            <h1 className="text-3xl sm:text-5xl md:text-7xl font-black uppercase tracking-tight leading-none">Shows e Eventos</h1>
+            <span className="text-primary text-[10px] font-black uppercase tracking-[0.25em] sm:tracking-[0.4em] block mb-1.5 sm:mb-2">Programações e Vivências</span>
+            <h1 className="text-2xl sm:text-5xl md:text-7xl font-black uppercase tracking-tight leading-tight text-balance">Shows e Eventos</h1>
           </div>
         </div>
 
@@ -3329,7 +3328,7 @@ const ShowsEventosPage = ({
                     </span>
                   </div>
 
-                  <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-tight text-white transition-colors">
+                  <h2 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight leading-tight text-balance text-white transition-colors">
                     {event.title}
                   </h2>
 
@@ -3361,7 +3360,7 @@ const ShowsEventosPage = ({
         {/* CTA Banner bottom */}
         <div className="mt-20 sm:mt-40 p-6 sm:p-12 md:p-16 rounded-3xl sm:rounded-[3rem] bg-linear-to-br from-primary/5 to-transparent border border-primary/10 flex flex-col md:flex-row items-center justify-between gap-8 sm:gap-10">
           <div className="text-center md:text-left">
-            <h3 className="text-2xl md:text-3xl font-black uppercase tracking-tight mb-2 text-white">Prefere apoiar nossas programações?</h3>
+            <h3 className="text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-tight leading-tight text-balance mb-2 text-white">Prefere apoiar nossas programações?</h3>
             <p className="text-white/40 text-sm max-w-xl font-medium">
               O Terno Estrela Guia depende de apoios solidários espontâneos para manter as fardas bem cuidadas, organizar os mastros de santos e alimentar toda a comunidade nos dias festivos.
             </p>
@@ -3745,7 +3744,19 @@ export default function EstrelaGuiaSite() {
         </AnimatePresence>
       </main>
       <Footer />
-      <FloatingDonationButton onOpen={() => setIsDonationOpen(true)} />
+      <FloatingDonationButton
+        onOpen={() => setIsDonationOpen(true)}
+        hidden={
+          isCommentsOpen ||
+          isDonationOpen ||
+          isImpactReportOpen ||
+          !!activePdf ||
+          isOficinasOpen ||
+          selectedGalleryId !== null ||
+          isAdminLoginOpen ||
+          isDocManagerOpen
+        }
+      />
       <CommentModal isOpen={isCommentsOpen} onClose={() => setIsCommentsOpen(false)} />
       <DonationModal isOpen={isDonationOpen} onClose={() => setIsDonationOpen(false)} />
       <ImpactReportModal 
