@@ -88,7 +88,7 @@ const CommentModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 sm:p-20">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-12">
       <div className="absolute inset-0 bg-black/90 backdrop-blur-xl" onClick={onClose} />
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
@@ -704,36 +704,36 @@ const ImpactReportModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () =
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 lg:p-20">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center p-2.5 sm:p-4 lg:p-16">
       <div className="absolute inset-0 bg-black/95 backdrop-blur-xl" onClick={onClose} />
       <motion.div 
         initial={{ opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative w-full max-w-5xl bg-[#0A0A0A] rounded-[3rem] border border-white/10 overflow-hidden flex flex-col h-full max-h-[90vh] shadow-[0_0_100px_rgba(255,165,0,0.1)]"
+        className="relative w-full max-w-5xl bg-[#0A0A0A] rounded-3xl sm:rounded-[3rem] border border-white/10 overflow-hidden flex flex-col h-full max-h-[92dvh] shadow-[0_0_100px_rgba(255,165,0,0.1)]"
       >
         {/* Header */}
-        <div className="p-8 lg:p-12 border-b border-white/5 flex items-center justify-between bg-white/[0.02] sticky top-0 z-10 backdrop-blur-md">
-          <div className="flex items-center gap-4">
-            <div className="w-2 h-10 bg-primary rounded-full" />
-            <h3 className="text-2xl lg:text-4xl font-black uppercase tracking-tighter">Relatório Institucional e de Impacto</h3>
+        <div className="p-4 sm:p-8 lg:p-12 border-b border-white/5 flex items-center justify-between gap-3 bg-white/[0.02] sticky top-0 z-10 backdrop-blur-md">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <div className="w-1.5 sm:w-2 h-8 sm:h-10 bg-primary rounded-full shrink-0" />
+            <h3 className="text-lg sm:text-2xl lg:text-4xl font-black uppercase tracking-tighter truncate">Relatório Institucional e de Impacto</h3>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <a 
               href="/relatorio.pdf" 
               download="relatorio-atividades-estrela-guia.pdf"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-black font-bold uppercase text-xs tracking-wider hover:bg-orange-500 transition-all shadow-md"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-primary text-black font-bold uppercase text-xs tracking-wider hover:bg-orange-500 transition-all shadow-md"
               title="Baixar Relatório em PDF"
             >
               <Download className="w-4 h-4" />
               <span className="hidden sm:inline">Baixar PDF Oficial</span>
             </a>
-            <button onClick={onClose} className="p-3 hover:bg-white/5 rounded-full transition-colors">
-              <X className="w-8 h-8" />
+            <button onClick={onClose} className="p-2 sm:p-3 hover:bg-white/5 rounded-full transition-colors">
+              <X className="w-6 h-6 sm:w-8 sm:h-8" />
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-8 lg:p-12 space-y-16 text-white selection:bg-primary selection:text-black">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-5 sm:p-8 lg:p-12 space-y-10 sm:space-y-16 text-white selection:bg-primary selection:text-black">
           {/* 1. Fundação e História */}
           <section id="fundacao">
             <h4 className="text-primary text-[10px] font-black uppercase tracking-[0.4em] mb-6">01. Fundação e História</h4>
@@ -969,10 +969,10 @@ const TransparencyPortal = ({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="min-h-screen bg-black pt-32 pb-20 px-6 font-sans"
+      className="min-h-screen bg-black pt-24 sm:pt-32 pb-16 sm:pb-20 px-4 sm:px-6 font-sans overflow-x-clip"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-12">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-10 sm:mb-12">
           <button 
             onClick={onBack}
             className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px] hover:gap-4 transition-all"
@@ -992,13 +992,13 @@ const TransparencyPortal = ({
         </div>
 
         {/* Portal Header */}
-        <div className="mb-14 pb-10 border-b border-white/10">
-          <span className="text-primary text-[10px] font-black uppercase tracking-[0.4em] mb-4 block">Institucional</span>
-          <h1 className="text-5xl md:text-7xl font-black mb-6 leading-none uppercase">Portal da<br/><span className="text-primary italic">Transparência</span></h1>
+        <div className="mb-10 sm:mb-14 pb-8 sm:pb-10 border-b border-white/10">
+          <span className="text-primary text-[10px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] mb-3 sm:mb-4 block">Institucional</span>
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-black mb-5 sm:mb-6 leading-[1.05] uppercase break-words">Portal da<br/><span className="text-primary italic">Transparência</span></h1>
           <p className="text-white/50 max-w-2xl leading-relaxed text-sm mb-6">
             Acesso público aos documentos oficiais, estatutos e relatórios de atividades da nossa organização. Compromisso real com a comunidade e nossos apoiadores.
           </p>
-          <div className="inline-block p-4 rounded-2xl bg-white/5 border border-white/10">
+          <div className="inline-block max-w-full p-4 rounded-2xl bg-white/5 border border-white/10">
             <p className="text-[10px] text-primary font-black uppercase tracking-[0.2em] mb-1">Entidade Mantenedora:</p>
             <p className="text-sm text-white font-bold">Terno Moçambique Estrela Guia</p>
             <p className="text-xs text-white/40 mt-1 font-mono">CNPJ: 06.207.190/0001-07</p>
@@ -1006,7 +1006,7 @@ const TransparencyPortal = ({
         </div>
 
         {/* Clean Dynamic Document Cards Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {docs
             .filter(doc => doc.id !== "transparencia" && !doc.name.toLowerCase().includes("governamental"))
             .map((doc, i) => {
@@ -1057,7 +1057,7 @@ const TransparencyPortal = ({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
                 onClick={() => onViewPdf(doc.link, doc.name, doc.id)}
-                className={`group relative p-8 rounded-3xl bg-white/[0.02] border transition-all text-left overflow-hidden min-h-[230px] flex flex-col justify-between cursor-pointer hover:bg-white/[0.04] shadow-xl ${
+                className={`group relative p-5 sm:p-8 rounded-3xl bg-white/[0.02] border transition-all text-left overflow-hidden min-h-[220px] flex flex-col justify-between cursor-pointer hover:bg-white/[0.04] shadow-xl ${
                   isSpecialCard ? "border-primary/40 hover:border-primary shadow-primary/5" : "border-white/10 hover:border-primary"
                 }`}
               >
@@ -1157,8 +1157,8 @@ const TransparencyPortal = ({
           })}
         </div>
 
-        <div className="mt-20 p-12 rounded-[3rem] bg-white/[0.01] border border-white/5 text-center">
-          <p className="text-white/30 text-xs uppercase tracking-widest font-bold">
+        <div className="mt-14 sm:mt-20 p-6 sm:p-12 rounded-3xl sm:rounded-[3rem] bg-white/[0.01] border border-white/5 text-center">
+          <p className="text-white/30 text-xs uppercase tracking-widest font-bold leading-relaxed break-words">
             Dúvidas sobre nossa gestão ou suporte a documentos? Entre em contato pelo e-mail <span className="text-primary">contato@estrelaguia.org</span>
           </p>
         </div>
@@ -1275,9 +1275,9 @@ const Navbar = ({
   return (
     <>
       <nav className="sticky top-0 w-full z-50 bg-black/95 backdrop-blur-md border-b border-white/5">
-        <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 h-20 flex items-center justify-between gap-3 lg:gap-6">
-          <div className="flex items-center shrink-0 cursor-pointer" onClick={(e) => { handleItemClick(e, menuItems[0]); }}>
-            <span className="font-display font-black text-sm sm:text-base lg:text-lg xl:text-xl uppercase text-white tracking-tight hover:text-primary transition-colors whitespace-nowrap">
+        <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3 lg:gap-6">
+          <div className="flex items-center min-w-0 cursor-pointer" onClick={(e) => { handleItemClick(e, menuItems[0]); }}>
+            <span className="font-display font-black text-xs sm:text-base lg:text-lg xl:text-xl uppercase text-white tracking-tight hover:text-primary transition-colors truncate">
               Moçambique Estrela Guia
             </span>
           </div>
@@ -1307,7 +1307,7 @@ const Navbar = ({
 
           <button 
             onClick={() => setIsMenuOpen(true)}
-            className="md:hidden p-2 text-white/70 hover:text-primary transition-colors shrink-0"
+            className="md:hidden p-2.5 text-white/80 hover:text-primary transition-colors shrink-0"
             aria-label="Abrir menu"
           >
             <Menu className="w-6 h-6" />
@@ -1330,16 +1330,16 @@ const Navbar = ({
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="absolute top-0 right-0 h-full w-[80%] bg-[#0A0A0A] border-l border-white/5 p-12 flex flex-col"
+              className="absolute top-0 right-0 h-full w-[82%] max-w-xs bg-[#0A0A0A] border-l border-white/10 p-6 sm:p-10 flex flex-col overflow-y-auto"
             >
-              <div className="flex justify-between items-center mb-16">
+              <div className="flex justify-between items-center mb-10">
                 <span className="font-display font-black text-primary text-sm uppercase tracking-[0.2em]">Menu</span>
-                <button onClick={() => setIsMenuOpen(false)} className="p-2 bg-white/5 rounded-full">
-                  <X className="w-6 h-6" />
+                <button onClick={() => setIsMenuOpen(false)} className="p-2.5 bg-white/5 rounded-full">
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="flex-1 flex flex-col gap-8">
+              <div className="flex-1 flex flex-col gap-5">
                 {menuItems.map((item, i) => (
                   <motion.a
                      key={item.label}
@@ -1350,8 +1350,8 @@ const Navbar = ({
                      }}
                      initial={{ opacity: 0, x: 20 }}
                      animate={{ opacity: 1, x: 0 }}
-                     transition={{ delay: i * 0.1 }}
-                     className={`text-2xl font-black uppercase tracking-tighter transition-colors ${
+                     transition={{ delay: i * 0.06 }}
+                     className={`text-xl font-black uppercase tracking-tight transition-colors py-1 ${
                        isItemActive(item) ? "text-primary" : "text-white hover:text-primary"
                      }`}
                   >
@@ -1365,7 +1365,7 @@ const Navbar = ({
                   setIsMenuOpen(false);
                   onOpenDonation();
                 }}
-                className="w-full py-6 bg-primary text-black font-black uppercase tracking-widest text-xs rounded-2xl shadow-2xl shadow-primary/20"
+                className="mt-8 w-full py-4 bg-primary text-black font-black uppercase tracking-widest text-xs rounded-2xl shadow-2xl shadow-primary/20 shrink-0"
               >
                 Doar Agora
               </button>
@@ -1385,7 +1385,7 @@ const Hero = ({
   onOpenAdminLogin: () => void; 
 }) => {
   return (
-    <section id="início" className="relative h-[90vh] flex items-end pb-32 overflow-hidden bg-black">
+    <section id="início" className="relative min-h-[82svh] sm:h-[90vh] flex items-end pt-16 pb-16 sm:pb-28 md:pb-32 overflow-hidden bg-black">
       <div className="absolute inset-0">
         <img 
           src={SITE_IMAGES.heroBanner} 
@@ -1396,37 +1396,37 @@ const Hero = ({
             e.currentTarget.src = SITE_IMAGES.festaRosario;
           }}
         />
-        <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/30 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t sm:bg-linear-to-r from-black/90 via-black/45 to-black/10" />
       </div>
       
-      <div className="max-w-7xl mx-auto px-6 relative z-10 w-full">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 w-full">
         <motion.div 
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7 }}
           className="max-w-3xl"
         >
-          <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-[0.3em] mb-6">
+          <span className="inline-block px-3.5 sm:px-4 py-1.5 rounded-full bg-primary/15 border border-primary/25 text-primary text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-4 sm:mb-6">
             Cultura Viva e Transformação Social
           </span>
-          <h1 className="text-4xl md:text-7xl font-black mb-4 leading-[1.1] text-white uppercase tracking-tighter">
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-black mb-4 leading-[1.08] text-white uppercase tracking-tighter break-words">
             AJUDE A <span className="text-primary">PRESERVAR</span> NOSSA HISTÓRIA
           </h1>
-          <p className="text-xs md:text-sm text-white/50 mb-8 font-light leading-relaxed max-w-md">
+          <p className="text-xs sm:text-sm text-white/70 sm:text-white/55 mb-6 sm:mb-8 font-light leading-relaxed max-w-md">
             Fundado em 2002 no bairro São Jorge, preservamos a tradição do Congado e transformamos vidas através da cultura e inclusão social.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center">
             <button 
               onClick={onOpenDocuments}
-              className="bg-primary hover:bg-orange-600 text-black px-10 py-5 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-widest transition-all shadow-2xl shadow-primary/20 hover:scale-105 active:scale-95 cursor-pointer text-center"
+              className="bg-primary hover:bg-orange-600 text-black px-6 sm:px-10 py-4 sm:py-5 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-widest transition-all shadow-2xl shadow-primary/20 hover:scale-105 active:scale-95 cursor-pointer text-center"
             >
               PORTAL DA TRANSPARÊNCIA
             </button>
             <button 
               onClick={onOpenAdminLogin}
-              className="flex items-center justify-center gap-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 hover:border-primary px-8 py-5 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-widest transition-all backdrop-blur-md shadow-2xl hover:scale-105 active:scale-95 cursor-pointer text-center"
+              className="flex items-center justify-center gap-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 hover:border-primary px-6 sm:px-8 py-4 sm:py-5 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-widest transition-all backdrop-blur-md shadow-2xl hover:scale-105 active:scale-95 cursor-pointer text-center"
             >
-              <Lock className="w-4 h-4 text-primary" />
+              <Lock className="w-4 h-4 text-primary shrink-0" />
               <span>ADICIONAR ARQUIVOS & LINKS</span>
             </button>
           </div>
@@ -1462,19 +1462,19 @@ const Features = () => {
   ];
 
   return (
-    <section className="relative z-20 -mt-12 max-w-7xl mx-auto px-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <section className="relative z-20 -mt-6 sm:-mt-12 max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
       {pillars.map((p, i) => (
         <motion.div 
           key={p.title}
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 + i * 0.1 }}
-          className="bg-black border border-white/5 p-10 rounded-3xl group hover:border-primary/50 transition-all hover:-translate-y-2 shadow-2xl"
+          className="bg-black border border-white/5 p-6 sm:p-10 rounded-3xl group hover:border-primary/50 transition-all hover:-translate-y-2 shadow-2xl"
         >
-          <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-black mb-6 group-hover:scale-110 transition-transform">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-primary flex items-center justify-center text-black mb-5 sm:mb-6 group-hover:scale-110 transition-transform">
             {p.icon}
           </div>
-          <h3 className="text-xl font-black uppercase mb-3 tracking-tighter">{p.title}</h3>
+          <h3 className="text-xl font-black uppercase mb-2 sm:mb-3 tracking-tighter">{p.title}</h3>
           <p className="text-white/40 text-sm leading-relaxed">{p.desc}</p>
         </motion.div>
       ))}
@@ -1484,34 +1484,34 @@ const Features = () => {
 
 const AboutSection = ({ onOpenImpactReport }: { onOpenImpactReport: () => void }) => {
   return (
-    <section id="sobre-nós" className="py-32 px-6 bg-black">
+    <section id="sobre-nós" className="py-20 sm:py-32 px-4 sm:px-6 bg-black overflow-hidden">
       <div className="max-w-4xl mx-auto text-center">
         <div className="relative">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[150px] -z-10" />
+          <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[600px] h-[320px] sm:h-[600px] bg-primary/5 rounded-full blur-[120px] sm:blur-[150px] -z-10" />
           
-          <div className="mb-20">
-            <span className="text-primary text-[10px] font-black uppercase tracking-[0.4em] mb-4 block">Quem Somos</span>
-            <h2 className="text-4xl md:text-6xl font-black mb-12 leading-tight uppercase tracking-tighter text-white">
+          <div className="mb-12 sm:mb-20">
+            <span className="text-primary text-[10px] font-black uppercase tracking-[0.35em] sm:tracking-[0.4em] mb-3 sm:mb-4 block">Quem Somos</span>
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black mb-8 sm:mb-12 leading-tight uppercase tracking-tighter text-white">
               História e <span className="text-primary italic">Resistência</span>
             </h2>
           </div>
 
-          <div className="space-y-20">
-            <div className="max-w-3xl mx-auto space-y-10">
-              <p className="text-xl md:text-2xl text-white font-light leading-relaxed italic">
+          <div className="space-y-12 sm:space-y-20">
+            <div className="max-w-3xl mx-auto space-y-6 sm:space-y-10">
+              <p className="text-lg sm:text-xl md:text-2xl text-white font-light leading-relaxed italic">
                 "Fundado em 2002 no bairro São Jorge, preservamos a tradição do Congado e transformamos vidas através da cultura e inclusão social."
               </p>
-              <p className="text-lg text-white/50 leading-relaxed font-light">
+              <p className="text-base sm:text-lg text-white/50 leading-relaxed font-light">
                 Fundada em 2002 por <span className="text-white font-bold">Malaquias Preto</span> e sua esposa <span className="text-white font-bold">Iara Aparecida Ferreira (Madrinha Iara)</span>, nossa organização atua como guardiã das tradições e promotora da dignidade humana através do Terno de Moçambique Estrela Guia.
               </p>
             </div>
 
-            <div className="space-y-12">
-              <div className="p-8 md:p-12 rounded-[3rem] bg-white/[0.02] border border-white/5 backdrop-blur-sm">
-                <h3 className="text-xs font-black uppercase tracking-[0.3em] text-primary mb-8">Nossos Pilares</h3>
-                <ul className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+            <div className="space-y-8 sm:space-y-12">
+              <div className="p-6 sm:p-8 md:p-12 rounded-3xl sm:rounded-[3rem] bg-white/[0.02] border border-white/5 backdrop-blur-sm">
+                <h3 className="text-xs font-black uppercase tracking-[0.3em] text-primary mb-6 sm:mb-8">Nossos Pilares</h3>
+                <ul className="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-6 md:gap-8">
                   {["Cultura", "Esporte", "Educação", "Social"].map(item => (
-                    <li key={item} className="flex flex-col items-center gap-4 text-xs md:text-sm font-black uppercase tracking-widest text-white/60">
+                    <li key={item} className="flex flex-col items-center gap-3 sm:gap-4 text-xs md:text-sm font-black uppercase tracking-widest text-white/60">
                       <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
                         <ChevronRight className="w-5 h-5 text-primary" />
                       </div>
@@ -1524,10 +1524,10 @@ const AboutSection = ({ onOpenImpactReport }: { onOpenImpactReport: () => void }
               <div className="max-w-md mx-auto">
                 <button 
                   onClick={onOpenImpactReport}
-                  className="w-full flex items-center justify-between px-10 py-8 bg-primary rounded-3xl text-black font-black uppercase tracking-[0.2em] text-sm group hover:bg-white transition-all shadow-2xl shadow-primary/20"
+                  className="w-full flex items-center justify-between gap-3 px-6 sm:px-10 py-5 sm:py-8 bg-primary rounded-2xl sm:rounded-3xl text-black font-black uppercase tracking-[0.12em] sm:tracking-[0.2em] text-xs sm:text-sm group hover:bg-white transition-all shadow-2xl shadow-primary/20"
                 >
-                  Ver Relatório de Impacto 
-                  <div className="p-3 bg-black/10 rounded-xl transition-all group-hover:bg-black group-hover:text-white">
+                  <span>Ver Relatório de Impacto</span>
+                  <div className="p-2.5 sm:p-3 bg-black/10 rounded-xl transition-all group-hover:bg-black group-hover:text-white shrink-0">
                     <ChevronRight className="w-5 h-5" />
                   </div>
                 </button>
@@ -1566,14 +1566,14 @@ const ProjectsSection = ({ onOpenOficinas }: { onOpenOficinas: (categoryId?: str
   ];
 
   return (
-    <section id="projetos" className="py-32 px-6 bg-[#030303]">
-      <div className="max-w-7xl mx-auto text-center mb-20">
-        <span className="text-primary text-[10px] font-black uppercase tracking-[0.4em] mb-4 block">Frentes de Atuação</span>
-        <h2 className="text-6xl font-black mb-6">AÇÕES QUE TRANSFORMAM</h2>
+    <section id="projetos" className="py-20 sm:py-32 px-4 sm:px-6 bg-[#030303] overflow-hidden">
+      <div className="max-w-7xl mx-auto text-center mb-12 sm:mb-20">
+        <span className="text-primary text-[10px] font-black uppercase tracking-[0.35em] sm:tracking-[0.4em] mb-3 sm:mb-4 block">Frentes de Atuação</span>
+        <h2 className="text-3xl sm:text-5xl md:text-6xl font-black mb-5 sm:mb-6 break-words">AÇÕES QUE TRANSFORMAM</h2>
         <div className="w-24 h-1 bg-primary mx-auto" />
       </div>
 
-      <div className="grid md:grid-cols-3 gap-12">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-12">
         {projects.map((p) => (
           <motion.div 
             key={p.title}
@@ -1581,27 +1581,27 @@ const ProjectsSection = ({ onOpenOficinas }: { onOpenOficinas: (categoryId?: str
             onClick={p.isOficinas ? () => onOpenOficinas() : undefined}
             className={`group ${p.isOficinas ? "cursor-pointer" : ""}`}
           >
-            <div className={`relative h-[450px] rounded-[2.5rem] overflow-hidden border mb-8 transition-all ${p.isOficinas ? "border-primary/40 group-hover:border-primary shadow-xl shadow-primary/10" : "border-white/5"}`}>
+            <div className={`relative h-[420px] sm:h-[450px] rounded-3xl sm:rounded-[2.5rem] overflow-hidden border mb-4 sm:mb-8 transition-all ${p.isOficinas ? "border-primary/40 group-hover:border-primary shadow-xl shadow-primary/10" : "border-white/5"}`}>
               <img 
                 src={p.image} 
                 className="w-full h-full object-cover grayscale brightness-50 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700" 
                 alt={p.title}
                 referrerPolicy="no-referrer"
               />
-              <div className="absolute inset-0 bg-linear-to-t from-black via-black/30 to-transparent" />
-              <div className="absolute top-6 left-6 right-6 flex items-center justify-between gap-2">
+              <div className="absolute inset-0 bg-linear-to-t from-black via-black/35 to-transparent" />
+              <div className="absolute top-4 left-4 right-4 sm:top-6 sm:left-6 sm:right-6 flex flex-wrap items-center justify-between gap-2">
                 {p.isOficinas ? (
-                  <span className="bg-black/80 backdrop-blur-md text-primary border border-primary/40 text-[10px] font-black uppercase tracking-widest px-3.5 py-2 rounded-full shadow-lg">
+                  <span className="bg-black/80 backdrop-blur-md text-primary border border-primary/40 text-[10px] font-black uppercase tracking-widest px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full shadow-lg">
                     5 Pastas • {TOTAL_OFICINAS_PHOTOS} Fotos
                   </span>
                 ) : <span />}
-                <span className="bg-primary text-black text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-full shadow-lg">
+                <span className="bg-primary text-black text-[10px] font-black uppercase tracking-widest px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-lg">
                   100% GRATUITO
                 </span>
               </div>
-              <div className="absolute bottom-8 left-8 right-8">
-                 <h3 className="text-3xl font-black mb-3 group-hover:text-primary transition-colors">{p.title}</h3>
-                 <p className="text-white/70 text-sm leading-relaxed mb-5">{p.desc}</p>
+              <div className="absolute bottom-5 left-5 right-5 sm:bottom-8 sm:left-8 sm:right-8">
+                 <h3 className="text-2xl sm:text-3xl font-black mb-2 sm:mb-3 group-hover:text-primary transition-colors">{p.title}</h3>
+                 <p className="text-white/70 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-5">{p.desc}</p>
                  {p.isOficinas && (
                    <button
                      type="button"
@@ -1609,11 +1609,11 @@ const ProjectsSection = ({ onOpenOficinas }: { onOpenOficinas: (categoryId?: str
                        e.stopPropagation();
                        onOpenOficinas();
                      }}
-                     className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-amber-400 text-black font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/30 transition-all group-hover:scale-105 cursor-pointer"
+                     className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-primary hover:bg-amber-400 text-black font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/30 transition-all group-hover:scale-105 cursor-pointer"
                    >
-                     <Eye className="w-4 h-4" />
+                     <Eye className="w-4 h-4 shrink-0" />
                      <span>Ver Fotos das Oficinas</span>
-                     <ChevronRight className="w-4 h-4" />
+                     <ChevronRight className="w-4 h-4 shrink-0" />
                    </button>
                  )}
               </div>
@@ -1622,8 +1622,8 @@ const ProjectsSection = ({ onOpenOficinas }: { onOpenOficinas: (categoryId?: str
         ))}
       </div>
 
-      <div className="mt-24 max-w-7xl mx-auto">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div className="mt-14 sm:mt-24 max-w-7xl mx-auto">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
           {[
             { label: "Oficina de Trança", icon: "✨", categoryId: "tranca" },
             { label: "Confecção de Coroas", icon: "👑", categoryId: "coroas" },
@@ -1648,14 +1648,14 @@ const ProjectsSection = ({ onOpenOficinas }: { onOpenOficinas: (categoryId?: str
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
               whileHover={{ scale: 1.05, backgroundColor: "rgba(255,165,0,0.12)" }}
-              className={`p-6 rounded-2xl border text-center transition-all cursor-pointer ${
+              className={`p-4 sm:p-6 rounded-2xl border text-center transition-all cursor-pointer ${
                 skill.categoryId
                   ? "border-primary/30 bg-primary/[0.05] hover:border-primary"
                   : "border-white/5 bg-white/[0.02]"
               }`}
             >
               <div className="text-2xl mb-2">{skill.icon}</div>
-              <span className={`text-[10px] font-black uppercase tracking-widest ${skill.categoryId ? "text-primary" : "text-white/60"}`}>{skill.label}</span>
+              <span className={`text-[10px] font-black uppercase tracking-wider sm:tracking-widest ${skill.categoryId ? "text-primary" : "text-white/60"}`}>{skill.label}</span>
             </motion.button>
           ))}
         </div>
@@ -1673,19 +1673,19 @@ const CounterSection = () => {
   ];
 
   return (
-    <section className="bg-primary py-20">
+    <section className="bg-primary py-12 sm:py-20">
       <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4">
         {stats.map((s, i) => (
           <div 
             key={i} 
-            className={`text-center text-black py-16 border-black/10 
+            className={`text-center text-black py-10 sm:py-16 px-3 border-black/10 
               ${i % 2 === 0 ? "border-r" : "lg:border-r"} 
               ${i < 2 ? "border-b lg:border-b-0" : ""}
               ${i === 3 ? "lg:border-r-0" : ""}
             `}
           >
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70 mb-2 block">{s.label}</span>
-            <span className="block text-5xl md:text-8xl font-black tracking-tighter leading-none">{s.value}</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.4em] opacity-70 mb-2 block">{s.label}</span>
+            <span className="block text-4xl sm:text-6xl md:text-8xl font-black tracking-tighter leading-none">{s.value}</span>
           </div>
         ))}
       </div>
@@ -1695,7 +1695,7 @@ const CounterSection = () => {
 
 const VideoSection = () => {
   return (
-    <section className="py-24 md:py-40 relative flex items-center justify-center overflow-hidden">
+    <section className="py-20 sm:py-28 md:py-40 relative flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 bg-black">
         <img 
           src={SITE_IMAGES.videoBg} 
@@ -1705,12 +1705,12 @@ const VideoSection = () => {
         />
         <div className="absolute inset-0 bg-linear-to-b from-black via-transparent to-black" />
       </div>
-      <div className="relative z-10 text-center max-w-4xl px-6">
-        <button className="w-24 h-24 bg-primary rounded-full flex items-center justify-center text-black mb-12 mx-auto hover:scale-110 active:scale-90 transition-all shadow-2xl shadow-primary/40">
-           <Music className="w-10 h-10 ml-1" />
+      <div className="relative z-10 text-center max-w-4xl px-4 sm:px-6">
+        <button className="w-20 h-20 sm:w-24 sm:h-24 bg-primary rounded-full flex items-center justify-center text-black mb-8 sm:mb-12 mx-auto hover:scale-110 active:scale-90 transition-all shadow-2xl shadow-primary/40">
+           <Music className="w-8 h-8 sm:w-10 sm:h-10 ml-1" />
         </button>
-        <h2 className="text-5xl md:text-7xl font-black mb-8 leading-tight">CONHEÇA O SOM DA NOSSA RESISTÊNCIA</h2>
-        <p className="text-xl text-white/50 font-light">Assista ao documentário sobre o Terno Estrela Guia e sinta a energia do Congado.</p>
+        <h2 className="text-3xl sm:text-5xl md:text-7xl font-black mb-6 sm:mb-8 leading-tight break-words">CONHEÇA O SOM DA NOSSA RESISTÊNCIA</h2>
+        <p className="text-base sm:text-xl text-white/50 font-light">Assista ao documentário sobre o Terno Estrela Guia e sinta a energia do Congado.</p>
       </div>
     </section>
   );
@@ -1718,31 +1718,31 @@ const VideoSection = () => {
 
 const CTA = () => {
   return (
-    <section className="py-32 px-6 bg-black text-center relative overflow-hidden">
+    <section className="py-20 sm:py-32 px-4 sm:px-6 bg-black text-center relative overflow-hidden">
       <div className="absolute inset-0 bg-primary/5 blur-[120px]" />
       <div className="max-w-3xl mx-auto relative z-10">
-        <h2 className="text-5xl md:text-7xl font-black mb-10 leading-[0.9]">PRECISAMOS DA SUA<br/><span className="text-primary italic underline-offset-8">AJUDA</span> AGORA.</h2>
-        <p className="text-lg text-white/40 mb-12 max-w-xl mx-auto leading-relaxed">
+        <h2 className="text-3xl sm:text-5xl md:text-7xl font-black mb-8 sm:mb-10 leading-[1.05] md:leading-[0.9] break-words">PRECISAMOS DA SUA<br/><span className="text-primary italic underline-offset-8">AJUDA</span> AGORA.</h2>
+        <p className="text-base sm:text-lg text-white/40 mb-10 sm:mb-12 max-w-xl mx-auto leading-relaxed">
           Sua doação garante a manutenção da sede, compra de uniformes para as crianças e a realização da festa anual.
         </p>
-        <div className="flex flex-wrap justify-center gap-6 mb-16">
-          <button className="bg-primary text-black px-12 py-6 rounded-2xl font-black uppercase tracking-widest text-sm hover:scale-105 active:scale-95 transition-all">
+        <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-4 sm:gap-6 mb-14 sm:mb-16">
+          <button className="w-full sm:w-auto bg-primary text-black px-8 sm:px-12 py-4 sm:py-6 rounded-2xl font-black uppercase tracking-widest text-xs sm:text-sm hover:scale-105 active:scale-95 transition-all">
             Fazer Doação Única
           </button>
-          <button className="bg-white/5 border border-white/10 text-white px-12 py-6 rounded-2xl font-black uppercase tracking-widest text-sm hover:bg-white/10 transition-all">
+          <button className="w-full sm:w-auto bg-white/5 border border-white/10 text-white px-8 sm:px-12 py-4 sm:py-6 rounded-2xl font-black uppercase tracking-widest text-xs sm:text-sm hover:bg-white/10 transition-all">
             Ser Doador Mensal
           </button>
         </div>
 
-        <div className="pt-20 border-t border-white/5 text-left max-w-4xl mx-auto">
-          <h3 className="text-primary text-xs font-black uppercase tracking-[0.4em] mb-12 text-center">Nossas Metas Futuras</h3>
-          <div className="grid md:grid-cols-3 gap-8">
+        <div className="pt-14 sm:pt-20 border-t border-white/5 text-left max-w-4xl mx-auto">
+          <h3 className="text-primary text-xs font-black uppercase tracking-[0.35em] sm:tracking-[0.4em] mb-8 sm:mb-12 text-center">Nossas Metas Futuras</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {[
               { title: "Expansão", desc: "Ampliar o atendimento com mais recursos e materiais para novos jovens." },
               { title: "Sustentabilidade", desc: "Garantir remuneração justa para nossos oficineiros e líderes comunitários." },
               { title: "Infraestrutura", desc: "Melhorar e ampliar nossa sede física para acolher mais atividades e pessoas." }
             ].map((meta, i) => (
-              <div key={i} className="p-8 rounded-2xl bg-white/[0.02] border border-white/5">
+              <div key={i} className="p-6 sm:p-8 rounded-2xl bg-white/[0.02] border border-white/5">
                 <h4 className="text-white font-black text-xs uppercase tracking-widest mb-3">{meta.title}</h4>
                 <p className="text-white/30 text-xs leading-relaxed">{meta.desc}</p>
               </div>
@@ -1973,13 +1973,13 @@ const UpcomingEventsSection = () => {
   };
 
   return (
-    <section id="proximos-eventos" className="py-24 md:py-32 px-6 bg-[#0a0a0a] relative overflow-hidden border-t border-white/5">
+    <section id="proximos-eventos" className="py-16 sm:py-24 md:py-32 px-4 sm:px-6 bg-[#0a0a0a] relative overflow-hidden border-t border-white/5">
       {/* Glow decorativo de fundo */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/5 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[320px] sm:w-[600px] h-[240px] sm:h-[300px] bg-primary/5 rounded-full blur-[120px] sm:blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Header da Seção */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 sm:gap-8 mb-10 sm:mb-14">
           <div className="space-y-4 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-[0.25em]">
               <Sparkles className="w-3 h-3 text-primary" />
@@ -2011,7 +2011,7 @@ const UpcomingEventsSection = () => {
         </div>
 
         {/* Barra de Filtros e Busca */}
-        <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between mb-12">
+        <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between mb-10 sm:mb-12">
           {/* Categorias */}
           <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 no-scrollbar">
             {categories.map((cat) => {
@@ -2020,7 +2020,7 @@ const UpcomingEventsSection = () => {
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
+                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer shrink-0 ${
                     isActive
                       ? "bg-primary text-black shadow-lg shadow-primary/20 scale-[1.02]"
                       : "bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/5"
@@ -2033,7 +2033,7 @@ const UpcomingEventsSection = () => {
           </div>
 
           {/* Campo de Busca Rápida */}
-          <div className="relative min-w-[240px] lg:max-w-xs">
+          <div className="relative w-full lg:w-auto lg:min-w-[240px] lg:max-w-xs">
             <input
               type="text"
               value={searchQuery}
@@ -2443,11 +2443,11 @@ const Agenda = () => {
   const displayEvents = events.length > 0 ? events : [...initialEvents, ...recurringEvents];
 
   return (
-    <section id="agenda" className="py-24 px-6 bg-black">
+    <section id="agenda" className="py-16 sm:py-24 px-4 sm:px-6 bg-black overflow-hidden">
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center gap-4 mb-16">
-          <div className="w-2 h-12 bg-primary rounded-full" />
-          <h2 className="text-4xl font-bold uppercase tracking-tight font-display">Agenda Pública</h2>
+        <div className="flex items-center gap-4 mb-10 sm:mb-16">
+          <div className="w-2 h-10 sm:h-12 bg-primary rounded-full shrink-0" />
+          <h2 className="text-3xl sm:text-4xl font-bold uppercase tracking-tight font-display">Agenda Pública</h2>
         </div>
         
         {/* Desktop Table View */}
@@ -2483,20 +2483,21 @@ const Agenda = () => {
           {displayEvents.map((ev, i) => (
             <motion.div 
               key={i}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.1 }}
-              className="p-8 rounded-[2rem] bg-white/[0.02] border border-white/5 space-y-4"
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.08 }}
+              className="p-6 rounded-3xl bg-white/[0.02] border border-white/5 space-y-3"
             >
-              <div className="flex justify-between items-start">
+              <div className="flex justify-between items-start gap-2">
                 <span className="font-black text-primary text-xs uppercase tracking-widest">{ev.date}</span>
-                <span className="px-4 py-1.5 rounded-lg bg-white/5 text-[8px] font-black uppercase tracking-widest text-white/40">
+                <span className="px-3 py-1 rounded-lg bg-white/5 text-[9px] font-black uppercase tracking-widest text-white/50 shrink-0">
                   {ev.status}
                 </span>
               </div>
-              <h3 className="text-xl font-bold text-white leading-tight">{ev.title}</h3>
-              <div className="flex items-center gap-2 text-white/30 text-[10px] uppercase font-bold tracking-widest">
-                <MapPin className="w-3 h-3 text-primary" /> {ev.location}
+              <h3 className="text-lg font-bold text-white leading-tight">{ev.title}</h3>
+              <div className="flex items-center gap-2 text-white/40 text-[10px] uppercase font-bold tracking-widest">
+                <MapPin className="w-3 h-3 text-primary shrink-0" /> {ev.location}
               </div>
             </motion.div>
           ))}
@@ -2660,14 +2661,14 @@ const Gallery = ({ onOpenGallery }: { onOpenGallery: (id: number) => void }) => 
   };
 
   return (
-    <section id="galeria" className="py-24 px-6 bg-[#050505]">
+    <section id="galeria" className="py-16 sm:py-24 px-4 sm:px-6 bg-[#050505] overflow-hidden">
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 mb-10 sm:mb-16">
           <div className="flex items-center gap-4">
-            <div className="w-2 h-16 bg-primary rounded-full shadow-[0_0_20px_rgba(255,165,0,0.3)]" />
+            <div className="w-2 h-12 sm:h-16 bg-primary rounded-full shadow-[0_0_20px_rgba(255,165,0,0.3)] shrink-0" />
             <div>
-              <span className="text-primary text-[10px] font-black uppercase tracking-[0.4em] mb-2 block">Memórias Coletivas</span>
-              <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter">Álbuns de Eventos</h2>
+              <span className="text-primary text-[10px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] mb-1.5 sm:mb-2 block">Memórias Coletivas</span>
+              <h2 className="text-3xl sm:text-4xl md:text-6xl font-black uppercase tracking-tighter">Álbuns de Eventos</h2>
             </div>
           </div>
           <p className="text-white/40 text-sm max-w-sm font-medium leading-relaxed">
@@ -2679,8 +2680,8 @@ const Gallery = ({ onOpenGallery }: { onOpenGallery: (id: number) => void }) => 
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          viewport={{ once: true, margin: "-60px" }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
         >
           {galleries.map((gallery) => (
             <motion.div 
@@ -2820,13 +2821,13 @@ const TeamSection = () => {
     ];
   
     return (
-      <section className="py-24 px-6 bg-black">
+      <section className="py-16 sm:py-24 px-4 sm:px-6 bg-black overflow-hidden">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-4 mb-16">
-            <div className="w-2 h-12 bg-primary rounded-full" />
-            <h2 className="text-4xl font-bold font-display uppercase tracking-widest">Equipe Diretiva</h2>
+          <div className="flex items-center gap-4 mb-10 sm:mb-16">
+            <div className="w-2 h-10 sm:h-12 bg-primary rounded-full shrink-0" />
+            <h2 className="text-3xl sm:text-4xl font-bold font-display uppercase tracking-wider sm:tracking-widest">Equipe Diretiva</h2>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {team.map((member, i) => (
               <motion.div 
                 key={member.role}
@@ -2834,7 +2835,7 @@ const TeamSection = () => {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="relative rounded-[2.5rem] bg-[#0F0F0F] p-10 border border-white/5 group overflow-hidden shadow-xl"
+                className="relative rounded-3xl sm:rounded-[2.5rem] bg-[#0F0F0F] p-6 sm:p-10 border border-white/5 group overflow-hidden shadow-xl"
               >
                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary opacity-5 rounded-bl-full group-hover:scale-150 transition-transform duration-500" />
                 {member.image ? (
@@ -2864,17 +2865,17 @@ const TeamSection = () => {
 
 const Interactivity = ({ onOpenComments }: { onOpenComments: () => void }) => {
   return (
-    <section className="py-24 px-6 bg-linear-to-b from-black to-[#0A0A0A]">
+    <section className="py-16 sm:py-24 px-4 sm:px-6 bg-linear-to-b from-black to-[#0A0A0A] overflow-hidden">
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center gap-4 mb-16">
-          <div className="w-2 h-12 bg-primary rounded-full" />
-          <h2 className="text-4xl font-bold">Interatividade e Funcionalidades</h2>
+        <div className="flex items-center gap-4 mb-10 sm:mb-16">
+          <div className="w-2 h-10 sm:h-12 bg-primary rounded-full shrink-0" />
+          <h2 className="text-2xl sm:text-4xl font-bold">Interatividade e Funcionalidades</h2>
         </div>
         
-        <div className="grid md:grid-cols-2 gap-8">
-          <div className="p-12 rounded-[3rem] bg-white/5 border border-white/5">
-            <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
-              <Shield className="text-primary" /> Controle Total
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+          <div className="p-6 sm:p-10 md:p-12 rounded-3xl sm:rounded-[3rem] bg-white/5 border border-white/5">
+            <h3 className="text-xl sm:text-2xl font-bold mb-6 sm:mb-8 flex items-center gap-3">
+              <Shield className="text-primary shrink-0" /> Controle Total
             </h3>
             <ul className="space-y-6">
               <li className="flex items-start gap-4">
@@ -2911,18 +2912,18 @@ const Interactivity = ({ onOpenComments }: { onOpenComments: () => void }) => {
             </ul>
           </div>
           
-          <div className="p-12 rounded-[3rem] bg-white/5 border border-white/5 flex flex-col justify-between">
+          <div className="p-6 sm:p-10 md:p-12 rounded-3xl sm:rounded-[3rem] bg-white/5 border border-white/5 flex flex-col justify-between">
             <div>
-              <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
-                <History className="text-primary" /> Banco de Dados
+              <h3 className="text-xl sm:text-2xl font-bold mb-6 sm:mb-8 flex items-center gap-3">
+                <History className="text-primary shrink-0" /> Banco de Dados
               </h3>
-              <p className="text-lg text-white/70 leading-relaxed mb-8">
+              <p className="text-base sm:text-lg text-white/70 leading-relaxed mb-8">
                 Todas as interações são registradas em tempo real, permitindo que a comunidade visualize os comentários de todos os visitantes, criando um mural de gratidão e sugestões.
               </p>
             </div>
             <button 
               onClick={onOpenComments}
-              className="w-full py-5 rounded-2xl border-2 border-primary text-primary font-bold hover:bg-primary hover:text-black transition-all text-lg tracking-widest uppercase"
+              className="w-full py-4 sm:py-5 rounded-2xl border-2 border-primary text-primary font-bold hover:bg-primary hover:text-black transition-all text-sm sm:text-lg tracking-widest uppercase"
             >
               Visualizar Comentários
             </button>
@@ -2935,27 +2936,27 @@ const Interactivity = ({ onOpenComments }: { onOpenComments: () => void }) => {
 
 const ManagementRecords = () => {
   return (
-    <section className="py-24 px-6 bg-black">
+    <section className="py-16 sm:py-24 px-4 sm:px-6 bg-black overflow-hidden">
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center gap-4 mb-16">
-          <div className="w-2 h-12 bg-primary rounded-full" />
-          <h2 className="text-4xl font-bold">Reconhecimentos e Impacto</h2>
+        <div className="flex items-center gap-4 mb-10 sm:mb-16">
+          <div className="w-2 h-10 sm:h-12 bg-primary rounded-full shrink-0" />
+          <h2 className="text-2xl sm:text-4xl font-bold">Reconhecimentos e Impacto</h2>
         </div>
         
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div className="p-12 rounded-[2rem] bg-white/5 border border-white/5 hover:border-primary/20 transition-all text-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+          <div className="p-7 sm:p-12 rounded-3xl sm:rounded-[2rem] bg-white/5 border border-white/5 hover:border-primary/20 transition-all text-center">
             <h3 className="text-xl font-bold mb-4">Ponto de Cultura</h3>
             <p className="text-white/40 text-sm italic">"Reconhecido como Ponto de Cultura de Minas Gerais em 2010."</p>
           </div>
-          <div className="p-12 rounded-[2rem] bg-white/5 border border-white/5 hover:border-primary/20 transition-all text-center">
+          <div className="p-7 sm:p-12 rounded-3xl sm:rounded-[2rem] bg-white/5 border border-white/5 hover:border-primary/20 transition-all text-center">
             <h3 className="text-xl font-bold mb-4">Prêmio Grande Otelo</h3>
             <p className="text-white/40 text-sm">Honraria recebida pelos serviços sócio-culturais prestadores à Uberlândia.</p>
           </div>
-          <div className="p-12 rounded-[2rem] bg-white/5 border border-white/5 hover:border-primary/20 transition-all text-center">
+          <div className="p-7 sm:p-12 rounded-3xl sm:rounded-[2rem] bg-white/5 border border-white/5 hover:border-primary/20 transition-all text-center">
             <h3 className="text-xl font-bold mb-4">Atuação Global</h3>
             <p className="text-white/40 text-sm">Apresentações em mais de 30 cidades mineiras e 10 estados brasileiros.</p>
           </div>
-          <div className="p-12 rounded-[2rem] bg-white/5 border border-white/5 hover:border-primary/20 transition-all text-center">
+          <div className="p-7 sm:p-12 rounded-3xl sm:rounded-[2rem] bg-white/5 border border-white/5 hover:border-primary/20 transition-all text-center">
             <h3 className="text-xl font-bold mb-4">Ação Pandemia</h3>
             <p className="text-white/40 text-sm">5.000 pessoas atendidas com segurança alimentar e higiene básica.</p>
           </div>
@@ -2968,12 +2969,12 @@ const ManagementRecords = () => {
 const DonationModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-6">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6">
       <div className="absolute inset-0 bg-black/95 backdrop-blur-md" onClick={onClose} />
       <motion.div 
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="relative w-full max-w-lg bg-[#111] rounded-3xl border border-white/10 p-10 overflow-hidden"
+        className="relative w-full max-w-lg bg-[#111] rounded-3xl border border-white/10 p-6 sm:p-10 overflow-hidden max-h-[90dvh] overflow-y-auto"
       >
         <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-bl-full" />
         <h3 className="text-3xl font-black mb-6">Apoie o <span className="text-primary italic">Estrela Guia</span></h3>
@@ -3027,11 +3028,11 @@ const Footer = () => {
   };
 
   return (
-    <footer className="py-20 px-6 border-t border-white/5 bg-black">
+    <footer className="py-16 sm:py-20 px-4 sm:px-6 border-t border-white/5 bg-black overflow-hidden">
       <div className="max-w-7xl mx-auto">
-        <div className="grid md:grid-cols-3 gap-16 mb-20">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 sm:gap-16 mb-14 sm:mb-20">
           <div>
-            <div className="flex items-center mb-8">
+            <div className="flex items-center mb-6 sm:mb-8">
               <span className="font-display font-black text-xl uppercase text-white tracking-tight">
                 Moçambique Estrela Guia
               </span>
@@ -3043,45 +3044,45 @@ const Footer = () => {
             </div>
           </div>
           
-          <div className="space-y-6">
+          <div className="space-y-5 sm:space-y-6">
             <h4 className="text-sm font-bold uppercase tracking-widest text-primary">Contatos</h4>
             <div className="flex flex-col gap-4">
               <a 
                 href="https://www.instagram.com/mocambique_estrela_guia?igsh=aDh6OTExamExb3hv" 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="flex items-center gap-3 text-white/60 hover:text-primary transition-colors"
+                className="flex items-center gap-3 text-white/60 hover:text-primary transition-colors text-sm"
               >
-                <Instagram className="w-5 h-5 text-primary" /> Instagram
+                <Instagram className="w-5 h-5 text-primary shrink-0" /> Instagram
               </a>
-              <a href="#" className="flex items-center gap-3 text-white/60 hover:text-primary transition-colors">
-                <MapPin className="w-5 h-5 text-primary" /> Rua do Dólar, 290 - Bairro São Jorge, Uberlândia-MG
+              <a href="#" className="flex items-start gap-3 text-white/60 hover:text-primary transition-colors text-sm">
+                <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" /> <span>Rua do Dólar, 290 - Bairro São Jorge, Uberlândia-MG</span>
               </a>
-              <a href="mailto:contato@estrelaguia.org" className="flex items-center gap-3 text-white/60 hover:text-primary transition-colors">
-                <Mail className="w-5 h-5 text-primary" /> contato@estrelaguia.org
+              <a href="mailto:contato@estrelaguia.org" className="flex items-center gap-3 text-white/60 hover:text-primary transition-colors text-sm break-all">
+                <Mail className="w-5 h-5 text-primary shrink-0" /> contato@estrelaguia.org
               </a>
             </div>
           </div>
           
-          <div className="space-y-6">
+          <div className="space-y-5 sm:space-y-6">
             <h4 className="text-sm font-bold uppercase tracking-widest text-primary">Informativo</h4>
             <p className="text-sm text-white/40 leading-relaxed">Inscreva-se para receber atualizações da nossa agenda e novos projetos sociais.</p>
-            <form onSubmit={handleSubscribe} className="flex gap-2">
+            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2">
               <input 
                 type="email" 
                 placeholder="Seu email" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="bg-white/5 border border-white/10 px-4 py-3 rounded-xl flex-1 outline-none focus:border-primary transition-colors text-sm" 
+                className="bg-white/5 border border-white/10 px-4 py-3 rounded-xl w-full sm:flex-1 min-w-0 outline-none focus:border-primary transition-colors text-sm" 
               />
-              <button className="bg-primary text-black px-6 py-3 rounded-xl font-bold text-sm uppercase tracking-widest">
+              <button className="bg-primary text-black px-6 py-3 rounded-xl font-bold text-sm uppercase tracking-widest shrink-0">
                 {subscribed ? "OK!" : "Enviar"}
               </button>
             </form>
           </div>
         </div>
         
-        <div className="flex flex-col md:flex-row items-center justify-between pt-10 border-t border-white/5 text-white/20 text-xs gap-4">
+        <div className="flex flex-col md:flex-row items-center justify-between pt-8 sm:pt-10 border-t border-white/5 text-white/20 text-xs gap-4 text-center md:text-left">
           <p>© {new Date().getFullYear()} Moçambique Estrela Guia. Todos os direitos reservados.</p>
           <div className="flex gap-8">
             <a href="#" className="hover:text-white transition-colors">Privacidade</a>
@@ -3114,10 +3115,10 @@ const FloatingDonationButton = ({ onOpen }: { onOpen: () => void }) => {
           whileHover={{ scale: 1.05 }}
           whileActive={{ scale: 0.95 }}
           onClick={onOpen}
-          className="fixed bottom-8 right-8 z-[100] bg-primary text-black p-5 rounded-full shadow-[0_0_50px_rgba(255,165,0,0.4)] flex items-center justify-center group"
+          className="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-[100] bg-primary text-black p-4 sm:p-5 rounded-full shadow-[0_0_50px_rgba(255,165,0,0.4)] flex items-center justify-center group"
           id="floating-donation-btn"
         >
-          <Heart className="w-6 h-6 fill-current group-hover:scale-110 transition-transform" />
+          <Heart className="w-5 h-5 sm:w-6 sm:h-6 fill-current group-hover:scale-110 transition-transform" />
           <span className="max-w-0 group-hover:max-w-xs group-hover:ml-3 transition-all duration-500 overflow-hidden whitespace-nowrap font-black uppercase text-[10px] tracking-widest">
             Doar Agora
           </span>
@@ -3225,14 +3226,14 @@ const ShowsEventosPage = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
-      className="py-16 md:py-28 px-6 bg-[#030303] min-h-screen text-white font-sans"
+      className="py-12 sm:py-16 md:py-28 px-4 sm:px-6 bg-[#030303] min-h-screen text-white font-sans overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto">
         {/* Voltar bar */}
-        <div className="flex justify-between items-center mb-16">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-10 sm:mb-16">
           <button 
             onClick={onBack}
-            className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary hover:text-white transition-colors group bg-white/5 border border-white/10 px-6 py-3 rounded-full hover:bg-white/10"
+            className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary hover:text-white transition-colors group bg-white/5 border border-white/10 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full hover:bg-white/10"
           >
             <ChevronRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform" />
             Voltar ao Início
@@ -3241,16 +3242,16 @@ const ShowsEventosPage = ({
         </div>
 
         {/* Heading */}
-        <div className="flex items-center gap-6 mb-24">
-          <div className="w-2.5 h-20 bg-primary rounded-full shadow-[0_0_20px_rgba(255,165,0,0.5)]" />
+        <div className="flex items-center gap-4 sm:gap-6 mb-14 sm:mb-24">
+          <div className="w-2 sm:w-2.5 h-14 sm:h-20 bg-primary rounded-full shadow-[0_0_20px_rgba(255,165,0,0.5)] shrink-0" />
           <div>
-            <span className="text-primary text-[10px] font-black uppercase tracking-[0.4em] block mb-2">Programações e Vivências</span>
-            <h1 className="text-4xl md:text-7xl font-black uppercase tracking-tight leading-none">Shows e Eventos</h1>
+            <span className="text-primary text-[10px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] block mb-1.5 sm:mb-2">Programações e Vivências</span>
+            <h1 className="text-3xl sm:text-5xl md:text-7xl font-black uppercase tracking-tight leading-none">Shows e Eventos</h1>
           </div>
         </div>
 
         {/* Dynamic alternating events list */}
-        <div className="space-y-36">
+        <div className="space-y-16 sm:space-y-24 lg:space-y-36">
           {eventsData.map((event, index) => {
             const isEven = index % 2 === 0;
             const hasGallery = !!event.galleryId;
@@ -3358,7 +3359,7 @@ const ShowsEventosPage = ({
         </div>
 
         {/* CTA Banner bottom */}
-        <div className="mt-40 p-12 md:p-16 rounded-[3rem] bg-linear-to-br from-primary/5 to-transparent border border-primary/10 flex flex-col md:flex-row items-center justify-between gap-10">
+        <div className="mt-20 sm:mt-40 p-6 sm:p-12 md:p-16 rounded-3xl sm:rounded-[3rem] bg-linear-to-br from-primary/5 to-transparent border border-primary/10 flex flex-col md:flex-row items-center justify-between gap-8 sm:gap-10">
           <div className="text-center md:text-left">
             <h3 className="text-2xl md:text-3xl font-black uppercase tracking-tight mb-2 text-white">Prefere apoiar nossas programações?</h3>
             <p className="text-white/40 text-sm max-w-xl font-medium">
@@ -3690,7 +3691,7 @@ export default function EstrelaGuiaSite() {
   };
 
   return (
-    <div className="bg-black min-h-screen selection:bg-primary selection:text-black">
+    <div className="bg-black min-h-screen w-full overflow-x-clip selection:bg-primary selection:text-black">
       <TopBar />
       <Navbar 
         currentView={currentView} 

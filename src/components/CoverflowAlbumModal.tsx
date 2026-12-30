@@ -56,16 +56,27 @@ interface CoverflowAlbumModalProps {
 }
 
 function useViewportSize() {
-  const [size, setSize] = useState<{ width: number; height: number }>(() => ({
-    width: typeof window !== "undefined" ? window.innerWidth : 1280,
-    height: typeof window !== "undefined" ? window.innerHeight : 800,
-  }));
+  const getSafeSize = () => {
+    if (typeof window === "undefined") return { width: 1280, height: 800 };
+    const docWidth = document.documentElement?.clientWidth || window.innerWidth;
+    const visualWidth = window.visualViewport?.width || docWidth;
+    const visualHeight = window.visualViewport?.height || window.innerHeight;
+    return {
+      width: Math.round(Math.min(window.innerWidth, docWidth, visualWidth)),
+      height: Math.round(Math.min(window.innerHeight, visualHeight)),
+    };
+  };
+
+  const [size, setSize] = useState(getSafeSize);
 
   useEffect(() => {
-    const onResize = () =>
-      setSize({ width: window.innerWidth, height: window.innerHeight });
+    const onResize = () => setSize(getSafeSize());
     window.addEventListener("resize", onResize, { passive: true });
-    return () => window.removeEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+    };
   }, []);
 
   return size;
@@ -84,6 +95,7 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
   footerRight,
 }) => {
   const { width: viewportWidth, height: viewportHeight } = useViewportSize();
+  const [stageWidth, setStageWidth] = useState<number>(viewportWidth);
   const [activeIndex, setActiveIndex] = useState(0);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -91,6 +103,7 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [imageRatios, setImageRatios] = useState<Record<string, number>>({});
 
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const tabButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const dragStateRef = useRef<{
     active: boolean;
@@ -118,6 +131,27 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
     albums.find((a) => a.id === activeAlbumId) || albums[0] || null;
   const items = activeAlbum?.items ?? [];
   const totalItems = items.length;
+
+  // Measure actual rendered stage width so cards are ALWAYS mathematically centered inside the modal
+  useEffect(() => {
+    if (!isOpen) return;
+    const node = stageRef.current;
+    if (!node) return;
+
+    const updateWidth = () => {
+      const rectWidth = Math.round(node.getBoundingClientRect().width);
+      if (rectWidth > 0) setStageWidth(rectWidth);
+    };
+
+    updateWidth();
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(updateWidth);
+      observer.observe(node);
+      return () => observer.disconnect();
+    }
+    window.addEventListener("resize", updateWidth, { passive: true });
+    return () => window.removeEventListener("resize", updateWidth);
+  }, [isOpen, viewportWidth]);
 
   useEffect(() => {
     if (isOpen) {
@@ -298,9 +332,9 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
     setDragOffset(0);
 
     if (state.lockedAxis === "x") {
-      if (dx < -40 || velocity < -0.35) {
+      if (dx < -38 || velocity < -0.32) {
         goToNext();
-      } else if (dx > 40 || velocity > 0.35) {
+      } else if (dx > 38 || velocity > 0.32) {
         goToPrev();
       }
     }
@@ -324,17 +358,17 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
   if (!isOpen || !activeAlbum) return null;
 
   const currentItem = items[activeIndex] || null;
+  const effectiveWidth = Math.min(viewportWidth, stageWidth || viewportWidth);
   const isMobile = viewportWidth < 640;
   const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
 
-  // Stage height adapts to viewport height so everything fits cleanly without awkward scroll
+  // Stage height guarantees header + tabs + image + arrows ALL fit cleanly on a phone screen without zooming/scrolling
   const baseStageHeight = isMobile
-    ? Math.max(250, Math.min(350, Math.round(viewportHeight * 0.42)))
+    ? Math.max(220, Math.min(330, Math.round(viewportHeight * 0.42)))
     : isTablet
-      ? Math.max(300, Math.min(380, Math.round(viewportHeight * 0.44)))
+      ? Math.max(290, Math.min(370, Math.round(viewportHeight * 0.44)))
       : Math.max(320, Math.min(420, Math.round(viewportHeight * 0.46)));
 
-  // Adaptive center card dimensions based on the active media's natural aspect ratio
   const getCardDimensions = (item: CoverflowMediaItem, isCenter: boolean) => {
     const measuredRatio = imageRatios[item.id];
     const defaultRatio = item.isVideo
@@ -345,32 +379,35 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
     const ratio = measuredRatio ?? defaultRatio;
 
     if (!isCenter) {
-      // Side cards stay uniform & balanced so flanking layers mirror the coverflow layout
-      const sideH = baseStageHeight;
+      const sideH = Math.round(baseStageHeight * 0.94);
       const sideW = isMobile
-        ? Math.min(Math.round(viewportWidth * 0.66), 255)
+        ? Math.min(Math.round(effectiveWidth * 0.62), 230)
         : isTablet
-          ? 275
-          : 315;
+          ? 265
+          : 310;
       return { width: sideW, height: sideH };
     }
 
-    // Center card adapts cleanly to landscape, square, or portrait photos so every size fits naturally!
     const maxCenterW = isMobile
-      ? Math.min(Math.round(viewportWidth * 0.84), 340)
+      ? Math.max(200, Math.min(Math.round(effectiveWidth * 0.8), 320))
       : isTablet
-        ? Math.min(Math.round(viewportWidth * 0.62), 480)
-        : Math.min(Math.round(viewportWidth * 0.5), 560);
-    const minCenterW = isMobile ? Math.min(Math.round(viewportWidth * 0.66), 240) : 260;
+        ? Math.min(Math.round(effectiveWidth * 0.64), 460)
+        : Math.min(Math.round(effectiveWidth * 0.54), 540);
+    const minCenterW = isMobile
+      ? Math.min(Math.round(effectiveWidth * 0.62), 220)
+      : 255;
     const maxCenterH = baseStageHeight;
 
-    // Ideal width for this photo's natural aspect ratio at maxCenterH
     const idealW = Math.round(maxCenterH * ratio);
     const clampedW = Math.max(minCenterW, Math.min(maxCenterW, idealW));
 
-    // If it's a very wide photo, gently keep height proportional so there are no excessive vertical bars
     const idealH =
-      ratio > 1.35 ? Math.max(Math.round(clampedW / ratio), Math.round(maxCenterH * 0.72)) : maxCenterH;
+      ratio > 1.35
+        ? Math.max(
+            Math.round(clampedW / ratio),
+            Math.round(maxCenterH * 0.72)
+          )
+        : maxCenterH;
     const clampedH = Math.min(maxCenterH, idealH);
 
     return { width: clampedW, height: clampedH };
@@ -378,19 +415,19 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
 
   const centerDims = currentItem
     ? getCardDimensions(currentItem, true)
-    : { width: 320, height: baseStageHeight };
+    : { width: 280, height: baseStageHeight };
 
-  // Neighbor spacing adapts to the active center card width so neighbors always peek cleanly
+  // Neighbor spacing scaled strictly from effectiveWidth & center card width so flanking cards sit symmetrically on both sides
   const offsetStep1 = isMobile
-    ? Math.round(centerDims.width * 0.54)
+    ? Math.round(Math.min(centerDims.width * 0.52, effectiveWidth * 0.36))
     : isTablet
       ? Math.round(centerDims.width * 0.58)
       : Math.round(centerDims.width * 0.62);
   const offsetStep2 = isMobile
-    ? Math.round(centerDims.width * 0.92)
+    ? Math.round(Math.min(centerDims.width * 0.86, effectiveWidth * 0.62))
     : isTablet
-      ? Math.round(centerDims.width * 1.02)
-      : Math.round(centerDims.width * 1.12);
+      ? Math.round(centerDims.width * 1.0)
+      : Math.round(centerDims.width * 1.1);
 
   const getVisibleOffsets = (): number[] => {
     if (totalItems === 0) return [];
@@ -401,7 +438,7 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
     if (totalItems === 3 || totalItems === 4) {
       return [-1, 0, 1];
     }
-    return [-2, -1, 0, 1, 2];
+    return isMobile ? [-1, 0, 1] : [-2, -1, 0, 1, 2];
   };
 
   const visibleOffsets = getVisibleOffsets();
@@ -413,39 +450,41 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.22 }}
-        className="fixed inset-0 z-[160] flex items-center justify-center bg-[#08090C]/95 backdrop-blur-xl p-0 sm:p-4 md:p-6 overflow-hidden"
+        transition={{ duration: 0.2 }}
+        className="fixed inset-0 z-[160] flex items-center justify-center bg-[#08090C]/96 backdrop-blur-xl p-0 sm:p-4 md:p-6 overflow-hidden"
         onClick={onClose}
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.97, y: 14 }}
+          initial={{ opacity: 0, scale: 0.98, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.97, y: 14 }}
-          transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+          exit={{ opacity: 0, scale: 0.98, y: 10 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full h-full sm:h-auto sm:max-h-[95vh] max-w-6xl bg-[#0D1017] sm:rounded-[32px] sm:border sm:border-white/10 shadow-[0_32px_90px_rgba(0,0,0,0.85)] flex flex-col justify-between overflow-y-auto no-scrollbar text-white"
+          className="relative w-full h-[100dvh] sm:h-auto sm:max-h-[94dvh] max-w-6xl bg-[#0D1017] sm:rounded-[32px] sm:border sm:border-white/10 shadow-[0_32px_90px_rgba(0,0,0,0.85)] flex flex-col justify-between overflow-x-hidden overflow-y-auto no-scrollbar text-white"
         >
-          {/* Ambient Subtle Orange Glow */}
+          {/* Clipped Ambient Subtle Orange Glow (never causes horizontal overflow on mobile!) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[540px] h-[220px] rounded-full bg-primary/14 blur-[110px]"
-          />
+            className="pointer-events-none absolute inset-0 overflow-hidden sm:rounded-[32px]"
+          >
+            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-full max-w-[520px] h-[200px] rounded-full bg-primary/14 blur-[100px]" />
+          </div>
 
           {/* Top-Right Close Button */}
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 z-40 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/[0.06] hover:bg-primary hover:text-black border border-white/15 text-white/80 flex items-center justify-center transition-all cursor-pointer active:scale-95"
+            className="absolute top-3 right-3 sm:top-5 sm:right-5 z-40 w-10 h-10 sm:w-11 sm:h-11 min-w-[40px] min-h-[40px] rounded-full bg-white/[0.08] hover:bg-primary hover:text-black border border-white/15 text-white/85 flex items-center justify-center transition-all cursor-pointer active:scale-95"
           >
             <X className="w-5 h-5" />
           </button>
 
-          {/* Main Centered Content */}
-          <div className="relative z-10 flex-1 flex flex-col items-center justify-center pt-12 sm:pt-8 pb-4 sm:pb-6 px-3 sm:px-6">
-            {/* 1. Centered Editorial Header (preserving all original info) */}
-            <div className="text-center max-w-3xl mx-auto px-8 sm:px-10 mb-4 sm:mb-5">
-              <div className="flex items-center justify-center gap-2 flex-wrap text-[11px] font-bold uppercase tracking-[0.22em] text-primary mb-1.5">
+          {/* Main Centered Content Column */}
+          <div className="relative z-10 flex-1 flex flex-col items-center justify-center w-full max-w-full pt-4 sm:pt-8 pb-3 sm:pb-6 px-3 sm:px-6 overflow-x-hidden">
+            {/* 1. Centered Editorial Header */}
+            <div className="w-full text-center max-w-3xl mx-auto px-10 sm:px-12 mb-3 sm:mb-5">
+              <div className="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] sm:tracking-[0.22em] text-primary mb-1">
                 <span>{kicker}</span>
                 {summaryText && (
                   <>
@@ -457,16 +496,16 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                 )}
               </div>
 
-              <h2 className="font-display text-xl sm:text-3xl md:text-[34px] font-bold tracking-tight text-white leading-[1.14] text-balance">
+              <h2 className="font-display text-lg sm:text-3xl md:text-[34px] font-bold tracking-tight text-white leading-[1.15] text-balance break-words">
                 {displayTitle}
               </h2>
 
-              {/* Preserved Metadata Line (Date, Location, Schedule, Media Type) */}
+              {/* Preserved Metadata Line */}
               {(activeAlbum.dateLabel ||
                 activeAlbum.locationLabel ||
                 activeAlbum.meta ||
                 currentItem) && (
-                <div className="mt-2 flex items-center justify-center gap-x-2.5 gap-y-1 flex-wrap text-[11px] sm:text-xs text-white/65">
+                <div className="mt-1.5 flex items-center justify-center gap-x-2 gap-y-0.5 flex-wrap text-[11px] sm:text-xs text-white/65">
                   {activeAlbum.dateLabel && (
                     <span className="text-primary font-semibold">
                       {activeAlbum.dateLabel}
@@ -477,9 +516,11 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                       {activeAlbum.dateLabel && (
                         <span className="text-white/25">·</span>
                       )}
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
-                        <span>{activeAlbum.locationLabel}</span>
+                      <span className="inline-flex items-center gap-1 max-w-full">
+                        <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary shrink-0" />
+                        <span className="truncate max-w-[210px] sm:max-w-none">
+                          {activeAlbum.locationLabel}
+                        </span>
                       </span>
                     </>
                   )}
@@ -494,12 +535,12 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                       <span className="inline-flex items-center gap-1 text-white/75 font-medium">
                         {currentItem.isVideo ? (
                           <>
-                            <Video className="w-3.5 h-3.5 text-primary" />
+                            <Video className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary" />
                             <span>Vídeo</span>
                           </>
                         ) : (
                           <>
-                            <ImageIcon className="w-3.5 h-3.5 text-primary" />
+                            <ImageIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary" />
                             <span>Foto</span>
                           </>
                         )}
@@ -510,16 +551,16 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
               )}
 
               {activeAlbum.subtitle && (
-                <p className="mt-2 text-xs sm:text-[13px] text-white/60 leading-relaxed max-w-2xl mx-auto line-clamp-3">
+                <p className="mt-1.5 text-[11px] sm:text-[13px] text-white/60 leading-snug sm:leading-relaxed max-w-2xl mx-auto line-clamp-2 sm:line-clamp-3">
                   {activeAlbum.subtitle}
                 </p>
               )}
             </div>
 
-            {/* 2. Centered Interactive Pill Filter Bar (tabs + Drive link) */}
+            {/* 2. Centered Interactive Pill Filter Bar */}
             {(albums.length > 1 || activeAlbum.externalUrl) && (
-              <div className="w-full max-w-5xl mb-5 sm:mb-6">
-                <div className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar px-2 py-1 snap-x">
+              <div className="w-full max-w-5xl mb-3 sm:mb-6">
+                <div className="flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar px-1 sm:px-2 py-1 snap-x">
                   {albums.map((album) => {
                     const isActive = album.id === activeAlbum.id;
                     return (
@@ -530,9 +571,9 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                         }}
                         type="button"
                         onClick={() => onSelectAlbum(album.id)}
-                        className={`snap-center shrink-0 min-h-[38px] px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold tracking-tight transition-all cursor-pointer border whitespace-nowrap inline-flex items-center gap-1.5 ${
+                        className={`snap-center shrink-0 min-h-[36px] sm:min-h-[38px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-semibold tracking-tight transition-all cursor-pointer border whitespace-nowrap inline-flex items-center gap-1.5 ${
                           isActive
-                            ? "bg-primary text-black border-primary shadow-[0_6px_22px_rgba(255,119,0,0.35)]"
+                            ? "bg-primary text-black border-primary shadow-[0_6px_20px_rgba(255,119,0,0.35)]"
                             : "bg-white/[0.03] text-white/75 border-white/15 hover:border-primary/60 hover:text-white hover:bg-white/[0.07]"
                         }`}
                       >
@@ -540,7 +581,9 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                         {typeof album.tabCount === "number" && (
                           <span
                             className={`text-[11px] tabular-nums ${
-                              isActive ? "text-black/75 font-bold" : "text-white/45"
+                              isActive
+                                ? "text-black/75 font-bold"
+                                : "text-white/45"
                             }`}
                           >
                             ({album.tabCount})
@@ -555,7 +598,7 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                       href={activeAlbum.externalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="snap-center shrink-0 min-h-[38px] px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold tracking-tight bg-white/[0.04] hover:bg-white text-white hover:text-black border border-white/30 hover:border-white transition-all inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                      className="snap-center shrink-0 min-h-[36px] sm:min-h-[38px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-semibold tracking-tight bg-white/[0.04] hover:bg-white text-white hover:text-black border border-white/30 hover:border-white transition-all inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                     >
                       <FolderOpen className="w-3.5 h-3.5" />
                       <span>
@@ -568,10 +611,11 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
               </div>
             )}
 
-            {/* 3. Layered Coverflow Stage with Adaptive Sizing & Finger Swipe */}
+            {/* 3. Mathematically Dead-Centered Layered Coverflow Stage */}
             <div
-              className="relative w-full overflow-hidden select-none flex items-center justify-center touch-pan-y cursor-grab active:cursor-grabbing"
-              style={{ height: `${baseStageHeight + 24}px` }}
+              ref={stageRef}
+              className="relative w-full overflow-hidden select-none touch-pan-y cursor-grab active:cursor-grabbing shrink-0"
+              style={{ height: `${baseStageHeight + 20}px` }}
               onPointerDown={handleStagePointerDown}
               onPointerMove={handleStagePointerMove}
               onPointerUp={(e) =>
@@ -610,16 +654,13 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                     ? 1
                     : absOffset === 1
                       ? isMobile
-                        ? 0.62
+                        ? 0.58
                         : 0.85
-                      : isMobile
-                        ? 0.22
-                        : 0.48;
+                      : 0.48;
                 const zIndex = absOffset === 0 ? 30 : absOffset === 1 ? 20 : 10;
                 const dragMultiplier =
                   absOffset === 0 ? 1 : absOffset === 1 ? 0.78 : 0.55;
 
-                // Determine if photo matches card ratio closely enough to cover cleanly or should contain uncropped
                 const measuredRatio = imageRatios[item.id];
                 const cardRatio = dims.width / dims.height;
                 const shouldContain =
@@ -633,7 +674,8 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                     key={`${activeAlbum.id}-${item.id}`}
                     initial={false}
                     animate={{
-                      x: baseX + dragOffset * dragMultiplier,
+                      x: baseX - dims.width / 2 + dragOffset * dragMultiplier,
+                      y: -dims.height / 2,
                       width: dims.width,
                       height: dims.height,
                       scale,
@@ -652,6 +694,9 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                     }
                     style={{
                       position: "absolute",
+                      left: "50%",
+                      top: "50%",
+                      transformOrigin: "center center",
                       zIndex,
                     }}
                     onClick={() => {
@@ -667,10 +712,10 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                         setIsZoomOpen(true);
                       }
                     }}
-                    className={`rounded-[24px] overflow-hidden bg-[#0A0C12] transition-shadow duration-300 ${
+                    className={`rounded-[22px] sm:rounded-[24px] overflow-hidden bg-[#0A0C12] transition-shadow duration-300 ${
                       isCenter
-                        ? "ring-1 ring-primary/45 shadow-[0_24px_65px_rgba(0,0,0,0.88),0_0_40px_rgba(255,119,0,0.16)] cursor-pointer"
-                        : "ring-1 ring-white/10 shadow-[0_16px_40px_rgba(0,0,0,0.65)] cursor-pointer"
+                        ? "ring-1 ring-primary/50 shadow-[0_20px_55px_rgba(0,0,0,0.88),0_0_36px_rgba(255,119,0,0.16)] cursor-pointer"
+                        : "ring-1 ring-white/10 shadow-[0_14px_35px_rgba(0,0,0,0.65)] cursor-pointer"
                     }`}
                   >
                     {/* Active Video Embed */}
@@ -696,7 +741,6 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                       </div>
                     ) : (
                       <>
-                        {/* Soft Ambient Blurred Fill behind uncropped photos so any aspect ratio looks rich & intentional */}
                         {shouldContain && (
                           <img
                             src={item.src}
@@ -718,7 +762,6 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                           />
                         )}
 
-                        {/* Main Crisp Media Image — 100% uncropped on active card regardless of portrait/landscape/square size */}
                         <img
                           src={item.src}
                           alt={
@@ -743,13 +786,11 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                           }}
                           className={`relative z-10 w-full h-full transition-all duration-300 pointer-events-none ${
                             shouldContain ? "object-contain" : "object-cover"
-                          } ${isCenter ? "brightness-100" : "brightness-[0.60]"}`}
+                          } ${isCenter ? "brightness-100" : "brightness-[0.58]"}`}
                         />
 
-                        {/* Subtle Vignette */}
                         <div className="pointer-events-none absolute inset-0 z-10 bg-linear-to-t from-black/65 via-transparent to-black/15" />
 
-                        {/* Video Play Badge (bottom-right circle) */}
                         {item.isVideo && (
                           <button
                             type="button"
@@ -762,7 +803,7 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                               }
                             }}
                             aria-label="Reproduzir vídeo"
-                            className={`absolute bottom-4 right-4 z-20 rounded-full bg-white text-black flex items-center justify-center shadow-[0_6px_20px_rgba(0,0,0,0.45)] transition-transform cursor-pointer ${
+                            className={`absolute bottom-3.5 right-3.5 z-20 rounded-full bg-white text-black flex items-center justify-center shadow-[0_6px_20px_rgba(0,0,0,0.45)] transition-transform cursor-pointer ${
                               isCenter
                                 ? "w-11 h-11 hover:scale-110 hover:bg-primary"
                                 : "w-9 h-9 opacity-90"
@@ -772,10 +813,9 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                           </button>
                         )}
 
-                        {/* Active Card Floating Actions */}
                         {isCenter && (
                           <>
-                            <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+                            <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
                               {!item.isVideo ? (
                                 <>
                                   <button
@@ -819,8 +859,8 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                             </div>
 
                             {item.caption && (
-                              <div className="pointer-events-none absolute bottom-3.5 left-4 right-16 z-20">
-                                <p className="text-xs font-semibold text-white/95 drop-shadow truncate">
+                              <div className="pointer-events-none absolute bottom-3 left-3.5 right-14 z-20">
+                                <p className="text-[11px] sm:text-xs font-semibold text-white/95 drop-shadow truncate">
                                   {item.caption}
                                 </p>
                               </div>
@@ -835,14 +875,14 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
             </div>
 
             {/* 4. Bottom Circular Navigation Controls + Counter */}
-            <div className="mt-4 sm:mt-5 flex flex-col items-center gap-2">
+            <div className="mt-3 sm:mt-5 flex flex-col items-center gap-1.5 sm:gap-2">
               {totalItems > 1 && (
                 <div className="flex items-center justify-center gap-3">
                   <button
                     type="button"
                     onClick={goToPrev}
                     aria-label="Anterior"
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border border-white/25 bg-white/[0.03] hover:bg-primary hover:border-primary text-white hover:text-black flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border border-white/25 bg-white/[0.04] hover:bg-primary hover:border-primary text-white hover:text-black flex items-center justify-center transition-all active:scale-95 cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </button>
@@ -850,14 +890,14 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                     type="button"
                     onClick={goToNext}
                     aria-label="Próximo"
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border border-white/25 bg-white/[0.03] hover:bg-primary hover:border-primary text-white hover:text-black flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border border-white/25 bg-white/[0.04] hover:bg-primary hover:border-primary text-white hover:text-black flex items-center justify-center transition-all active:scale-95 cursor-pointer"
                   >
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               )}
 
-              <div className="flex items-center gap-2 text-xs text-white/55 tabular-nums">
+              <div className="flex items-center justify-center gap-2 text-[11px] sm:text-xs text-white/55 tabular-nums">
                 <span>
                   Item{" "}
                   <strong className="text-primary font-bold">
@@ -883,8 +923,8 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
 
           {/* Institutional Footer (preserved verbatim) */}
           {(footerLeft || footerRight) && (
-            <div className="relative z-10 px-5 sm:px-8 py-3 border-t border-white/[0.07] bg-black/40 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[11px] text-white/50 shrink-0 text-center sm:text-left">
-              {footerLeft && <span>{footerLeft}</span>}
+            <div className="relative z-10 px-4 sm:px-8 py-2.5 sm:py-3 border-t border-white/[0.07] bg-black/40 flex flex-col sm:flex-row items-center justify-between gap-1 text-[10px] sm:text-[11px] text-white/50 shrink-0 text-center sm:text-left">
+              {footerLeft && <span className="leading-snug">{footerLeft}</span>}
               {footerRight && (
                 <span className="font-mono text-primary font-bold">
                   {footerRight}
@@ -920,19 +960,18 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                   else goToPrev();
                 }
               }}
-              className="fixed inset-0 z-[190] bg-black/96 backdrop-blur-2xl flex flex-col items-center justify-center p-4 sm:p-8"
+              className="fixed inset-0 z-[190] bg-black/96 backdrop-blur-2xl flex flex-col items-center justify-center p-3 sm:p-8"
             >
               <div
-                className="w-full max-w-5xl flex items-center justify-between gap-3 mb-4"
+                className="w-full max-w-5xl flex items-center justify-between gap-3 mb-3 sm:mb-4"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="min-w-0">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary block truncate">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary block truncate">
                     {activeAlbum.title}
                   </span>
                   <span className="text-xs text-white/60 tabular-nums">
                     Foto {activeIndex + 1} de {totalItems}
-                    {currentItem.caption ? ` · ${currentItem.caption}` : ""}
                   </span>
                 </div>
 
@@ -940,7 +979,7 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleDownload(currentItem)}
-                    className="h-11 px-4 rounded-full bg-primary text-black hover:bg-amber-400 font-bold text-xs uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-10 sm:h-11 px-3.5 sm:px-4 rounded-full bg-primary text-black hover:bg-amber-400 font-bold text-xs uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Download className="w-4 h-4" />
                     <span className="hidden sm:inline">Baixar Foto</span>
@@ -949,7 +988,7 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                     type="button"
                     onClick={() => setIsZoomOpen(false)}
                     aria-label="Fechar ampliação"
-                    className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -966,7 +1005,7 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                       type="button"
                       onClick={goToPrev}
                       aria-label="Foto anterior"
-                      className="absolute left-1 sm:left-3 z-20 w-11 h-11 rounded-full bg-black/70 hover:bg-primary text-white hover:text-black border border-white/20 flex items-center justify-center transition-all cursor-pointer"
+                      className="absolute left-1 sm:left-3 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/70 hover:bg-primary text-white hover:text-black border border-white/20 flex items-center justify-center transition-all cursor-pointer"
                     >
                       <ArrowLeft className="w-5 h-5" />
                     </button>
@@ -974,7 +1013,7 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                       type="button"
                       onClick={goToNext}
                       aria-label="Próxima foto"
-                      className="absolute right-1 sm:right-3 z-20 w-11 h-11 rounded-full bg-black/70 hover:bg-primary text-white hover:text-black border border-white/20 flex items-center justify-center transition-all cursor-pointer"
+                      className="absolute right-1 sm:right-3 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/70 hover:bg-primary text-white hover:text-black border border-white/20 flex items-center justify-center transition-all cursor-pointer"
                     >
                       <ArrowRight className="w-5 h-5" />
                     </button>
@@ -995,7 +1034,7 @@ export const CoverflowAlbumModal: React.FC<CoverflowAlbumModalProps> = ({
                       img.src = currentItem.fallbackSrc;
                     }
                   }}
-                  className="max-w-full max-h-[80vh] object-contain rounded-2xl border border-white/10 shadow-2xl select-none"
+                  className="max-w-full max-h-[80dvh] object-contain rounded-2xl border border-white/10 shadow-2xl select-none"
                 />
               </div>
             </motion.div>
