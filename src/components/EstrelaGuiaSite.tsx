@@ -42,6 +42,7 @@ import { subscribeToEvents, type Event } from "../services/eventService";
 import { DocumentManagerModal } from "./DocumentManagerModal";
 import { AdminLoginModal } from "./AdminLoginModal";
 import { OficinasModal } from "./OficinasModal";
+import { CoverflowAlbumModal, type CoverflowAlbum } from "./CoverflowAlbumModal";
 import { parseDriveUrl, isDriveUrl } from "../utils/driveUtils";
 import { TransparencyDoc } from "../types/events";
 import { SITE_IMAGES, resolveSafeImageUrl } from "../utils/imageFallback";
@@ -3424,241 +3425,96 @@ const getMediaDisplayUrl = (url: string) => {
   return url;
 };
 
-const LightboxModal = ({ 
-  selectedGalleryId, 
-  onClose 
-}: { 
-  selectedGalleryId: number | null; 
+const GALLERY_SHORT_LABELS: Record<number, string> = {
+  1: "Festa do Rosário",
+  2: "Percussão",
+  3: "Consciência Negra",
+  4: "Ação Solidária",
+  5: "Ensaio Geral",
+  6: "Capoeira",
+  7: "Festa Junina",
+  8: "Instrumento 977307",
+  9: "Pagode e Feijoada",
+};
+
+const LightboxModal = ({
+  selectedGalleryId,
+  onSelectGallery,
+  onClose,
+}: {
+  selectedGalleryId: number | null;
+  onSelectGallery: (id: number) => void;
   onClose: () => void;
 }) => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const albums: CoverflowAlbum[] = React.useMemo(
+    () =>
+      galleries.map((gallery) => ({
+        id: String(gallery.id),
+        tabLabel: GALLERY_SHORT_LABELS[gallery.id] || gallery.title,
+        tabCount: gallery.images.length,
+        title: gallery.title,
+        subtitle: gallery.description,
+        dateLabel: gallery.date,
+        locationLabel: gallery.location,
+        items: gallery.images.map((rawUrl, idx) => {
+          const isVideo = isVideoUrl(rawUrl);
+          const displayUrl = getMediaDisplayUrl(rawUrl);
+          const driveMatch = rawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+          const driveId = driveMatch?.[1];
 
-  // Whenever selectedGalleryId changes, reset image index
-  useEffect(() => {
-    setCurrentImageIndex(0);
-  }, [selectedGalleryId]);
+          if (isVideo) {
+            return {
+              id: `g${gallery.id}-item-${idx + 1}`,
+              src: driveId
+                ? `https://lh3.googleusercontent.com/d/${driveId}=w1200`
+                : resolveSafeImageUrl(gallery.cover, SITE_IMAGES.festaRosario),
+              fallbackSrc: resolveSafeImageUrl(
+                gallery.cover,
+                SITE_IMAGES.festaRosario
+              ),
+              caption: `Vídeo ${idx + 1} · ${gallery.title}`,
+              isVideo: true,
+              videoEmbedUrl: displayUrl,
+              isHorizontalVideo: isHorizontalVideo(rawUrl),
+              externalUrl: rawUrl,
+            };
+          }
+
+          const safeSrc = resolveSafeImageUrl(
+            displayUrl,
+            SITE_IMAGES.festaRosario
+          );
+          return {
+            id: `g${gallery.id}-item-${idx + 1}`,
+            src: safeSrc,
+            fallbackSrc: driveId
+              ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`
+              : SITE_IMAGES.festaRosario,
+            caption: `${gallery.title} — Foto ${idx + 1}`,
+            downloadUrl: safeSrc,
+            downloadName: `estrela-guia-album-${gallery.id}-foto-${idx + 1}.jpg`,
+          };
+        }),
+      })),
+    []
+  );
 
   if (selectedGalleryId === null) return null;
 
-  const activeGallery = galleries.find(g => g.id === selectedGalleryId);
-  if (!activeGallery) return null;
-
-  const currentRawUrl = activeGallery.images[currentImageIndex];
-  const displayUrl = getMediaDisplayUrl(currentRawUrl);
-  const isVideo = isVideoUrl(currentRawUrl);
-
-  const handleDownload = async (imageUrl: string) => {
-    try {
-      const response = await fetch(imageUrl);
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `estrela-guia-galeria-${Date.now()}.jpg`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-    } catch (err) {
-      window.open(imageUrl, '_blank');
-    }
-  };
-
-  const nextImage = (e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setCurrentImageIndex((prev) => (prev + 1) % activeGallery.images.length);
-  };
-
-  const prevImage = (e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setCurrentImageIndex((prev) => (prev - 1 + activeGallery.images.length) % activeGallery.images.length);
-  };
-
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[160] bg-black/95 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6"
-        onClick={onClose}
-      >
-        <div 
-          className="event-modal-container relative w-full max-w-4xl bg-[#0d0d0d] border border-white/10 rounded-3xl shadow-2xl p-4 sm:p-5 flex flex-col items-stretch justify-center gap-2.5 my-auto max-h-[94vh] overflow-hidden"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* HEADER BAR - Compact title & details */}
-          <div className="flex items-center justify-between gap-3 pb-2 border-b border-white/10 shrink-0">
-            <div className="flex-1 min-w-0 pr-1">
-              <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <span className="text-primary text-[10px] font-black uppercase tracking-[0.2em] bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-full">
-                  {activeGallery.date}
-                </span>
-                <span className="text-white/50 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-primary shrink-0" />
-                  <span className="truncate">{activeGallery.location}</span>
-                </span>
-                {isVideo ? (
-                  <span className="bg-primary/20 text-primary border border-primary/30 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                    <Video className="w-3 h-3 shrink-0" /> Vídeo
-                  </span>
-                ) : (
-                  <span className="bg-white/10 text-white/70 border border-white/5 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                    Foto
-                  </span>
-                )}
-              </div>
-              <h2 className="text-base sm:text-lg font-black text-white uppercase tracking-tight truncate">
-                {activeGallery.title}
-              </h2>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex items-center gap-2 shrink-0">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="p-2 border border-white/10 rounded-xl text-white bg-white/5 hover:bg-primary hover:text-black transition-colors cursor-pointer"
-                onClick={() => {
-                  if (isVideo) {
-                    window.open(currentRawUrl, '_blank');
-                  } else {
-                    handleDownload(displayUrl);
-                  }
-                }}
-                title={isVideo ? "Abrir no Google Drive" : "Download Imagem"}
-              >
-                {isVideo ? <ExternalLink className="w-4 h-4" /> : <Download className="w-4 h-4" />}
-              </motion.button>
-
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="p-2 border border-white/10 rounded-xl text-white bg-white/5 hover:bg-white/20 transition-colors cursor-pointer"
-                onClick={onClose}
-                title="Fechar"
-              >
-                <X className="w-4 h-4" />
-              </motion.button>
-            </div>
-          </div>
-
-          {/* Event description textual content */}
-          {activeGallery.description && (
-            <p className="text-white/70 text-xs leading-relaxed line-clamp-2 shrink-0">
-              {activeGallery.description}
-            </p>
-          )}
-
-          {/* CENTER MEDIA DISPLAY CONTAINER - Fixed max height carousel to avoid vertical empty space */}
-          <div className="carousel relative w-full flex items-center justify-center bg-black/90 rounded-2xl border border-white/5 overflow-hidden group h-[300px] max-h-[300px] shrink">
-            {/* Prev/Next Navigation Overlay */}
-            {activeGallery.images.length > 1 && (
-              <>
-                <button 
-                  onClick={prevImage}
-                  className="absolute left-2.5 z-30 p-2 text-white hover:text-primary bg-black/75 hover:bg-black/95 rounded-full border border-white/10 transition-all backdrop-blur-md shadow-lg cursor-pointer"
-                  title="Anterior"
-                >
-                  <ChevronRight className="w-5 h-5 rotate-180" />
-                </button>
-                <button 
-                  onClick={nextImage}
-                  className="absolute right-2.5 z-30 p-2 text-white hover:text-primary bg-black/75 hover:bg-black/95 rounded-full border border-white/10 transition-all backdrop-blur-md shadow-lg cursor-pointer"
-                  title="Próximo"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              </>
-            )}
-
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentImageIndex}
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 1.02 }}
-                transition={{ duration: 0.2 }}
-                className="w-full h-full flex items-center justify-center p-1"
-              >
-                {isVideo ? (
-                  <div className={
-                    isHorizontalVideo(currentRawUrl)
-                      ? "relative w-full max-w-[720px] aspect-[16/9] rounded-xl overflow-hidden border border-white/10 bg-black flex items-center justify-center max-h-[280px]"
-                      : "relative h-full max-h-[280px] aspect-[9/16] rounded-xl overflow-hidden border border-white/10 bg-black flex items-center justify-center"
-                  }>
-                    <iframe
-                      src={displayUrl}
-                      className="w-full h-full border-0 absolute inset-0 object-contain"
-                      allow="autoplay; encrypted-media"
-                      allowFullScreen
-                    />
-                  </div>
-                ) : (
-                  <img
-                    src={resolveSafeImageUrl(displayUrl, SITE_IMAGES.festaRosario)}
-                    alt={`Foto ${currentImageIndex + 1}`}
-                    className="max-w-full max-h-[285px] h-full object-contain rounded-xl shadow-xl"
-                    style={{ objectFit: 'contain' }}
-                    referrerPolicy="no-referrer"
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      if (!target.dataset.fallback) {
-                        target.dataset.fallback = "true";
-                        const match = currentRawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-                        if (match && match[1]) {
-                          target.src = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1600`;
-                        } else {
-                          target.src = SITE_IMAGES.festaRosario;
-                        }
-                      }
-                    }}
-                  />
-                )}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* BOTTOM PASSADOR DE IMAGEM (PAGINATION & CONTROLS) - Directly below media */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs shrink-0">
-            <div className="text-white/60 font-mono text-[11px] font-bold uppercase tracking-wider">
-              Item <span className="text-primary font-black">{currentImageIndex + 1}</span> de <span className="text-white">{activeGallery.images.length}</span>
-            </div>
-
-            {/* Indicator Dots */}
-            <div className="flex items-center gap-1.5 max-w-[60vw] overflow-x-auto py-0.5 px-2 no-scrollbar">
-              {activeGallery.images.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setCurrentImageIndex(i)}
-                  className={`h-1.5 transition-all duration-300 rounded-full shrink-0 cursor-pointer ${
-                    i === currentImageIndex 
-                      ? "w-6 bg-primary shadow-[0_0_10px_rgba(255,165,0,0.5)]" 
-                      : "w-2 bg-white/20 hover:bg-white/40"
-                  }`}
-                />
-              ))}
-            </div>
-
-            {/* Quick Control Buttons */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={prevImage}
-                className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white/80 hover:text-white hover:bg-white/10 font-bold uppercase text-[10px] tracking-wider transition-colors cursor-pointer"
-              >
-                Anterior
-              </button>
-              <button
-                onClick={nextImage}
-                className="px-3 py-1.5 rounded-xl bg-primary text-black hover:bg-amber-400 font-black uppercase text-[10px] tracking-wider transition-colors shadow-md cursor-pointer"
-              >
-                Próximo
-              </button>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-    </AnimatePresence>
+    <CoverflowAlbumModal
+      isOpen={selectedGalleryId !== null}
+      onClose={onClose}
+      kicker="Galeria"
+      albums={albums}
+      activeAlbumId={String(selectedGalleryId)}
+      onSelectAlbum={(albumId) => {
+        const numericId = Number(albumId);
+        if (!Number.isNaN(numericId)) {
+          onSelectGallery(numericId);
+        }
+      }}
+    />
   );
 };
 
@@ -3910,6 +3766,7 @@ export default function EstrelaGuiaSite() {
       />
       <LightboxModal 
         selectedGalleryId={selectedGalleryId} 
+        onSelectGallery={(id) => setSelectedGalleryId(id)}
         onClose={() => setSelectedGalleryId(null)} 
       />
       <AdminLoginModal
