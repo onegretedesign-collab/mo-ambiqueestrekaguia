@@ -41,9 +41,11 @@ import { subscribeToComments, addComment, type Comment } from "../services/comme
 import { subscribeToEvents, type Event } from "../services/eventService";
 import { DocumentManagerModal } from "./DocumentManagerModal";
 import { AdminLoginModal } from "./AdminLoginModal";
+import { OficinasModal } from "./OficinasModal";
 import { parseDriveUrl, isDriveUrl } from "../utils/driveUtils";
 import { TransparencyDoc } from "../types/events";
 import { SITE_IMAGES, resolveSafeImageUrl } from "../utils/imageFallback";
+import { TOTAL_OFICINAS_PHOTOS } from "../data/oficinasData";
 import {
   loadStoredDocuments,
   clearStoredDocuments,
@@ -157,6 +159,62 @@ const TERMO_FOMENTO_PAGES = [
   "/previews/termo-fomento/page-1.jpg",
   "/previews/termo-fomento/page-2.jpg",
   "/previews/termo-fomento/page-3.jpg",
+];
+
+interface TermoAttachedDoc {
+  key: "termo" | "descricao-oficinas" | "oficio-332";
+  tabLabel: string;
+  title: string;
+  subtitle: string;
+  pages: string[];
+  downloadUrl: string;
+  downloadFileName: string;
+  secondaryDownloadUrl?: string;
+  secondaryDownloadFileName?: string;
+  secondaryDownloadLabel?: string;
+  viewUrl: string;
+}
+
+const TERMO_FOMENTO_ATTACHED_DOCS: TermoAttachedDoc[] = [
+  {
+    key: "termo",
+    tabLabel: "Termo de Fomento nº 998200/2026",
+    title: "TRANSPARÊNCIA – TERMO DE FOMENTO Nº 998200/2026",
+    subtitle: "Documento Oficial • Termo de Fomento nº 998200/2026 • Ministério da Cultura • 3 Páginas",
+    pages: TERMO_FOMENTO_PAGES,
+    downloadUrl: "/Transparencia_Termo_Fomento_998200_2026_Estrela_Guia.pdf",
+    downloadFileName: "Transparencia_Termo_Fomento_998200_2026_Estrela_Guia.pdf",
+    viewUrl: "https://drive.google.com/file/d/1F47_6Ifo9z5Se_4lgEDTMRk3Aw2Snt_7/view?usp=sharing",
+  },
+  {
+    key: "descricao-oficinas",
+    tabLabel: "Descrição das Oficinas Formativas",
+    title: "DESCRIÇÃO DAS OFICINAS FORMATIVAS — PROPOSTA 008851/2026",
+    subtitle: "Documento Original (Meta 2) • Terno Moçambique Estrela Guia • 2 Páginas",
+    pages: [
+      "/previews/descricao-oficinas/page-1.jpg",
+      "/previews/descricao-oficinas/page-2.jpg",
+    ],
+    downloadUrl: "/Descricao_Oficinas_Estrela_Guia.docx",
+    downloadFileName: "Descricao_Oficinas_Estrela_Guia.docx",
+    secondaryDownloadUrl: "/Descricao_Oficinas_Estrela_Guia.pdf",
+    secondaryDownloadFileName: "Descricao_Oficinas_Estrela_Guia.pdf",
+    secondaryDownloadLabel: "Baixar PDF",
+    viewUrl: "https://docs.google.com/document/d/12Wh8F-r4PeHqI5mq33Je3DrNNlc9remK/edit?usp=sharing&ouid=101948681862668471144&rtpof=true&sd=true",
+  },
+  {
+    key: "oficio-332",
+    tabLabel: "Ofício nº 332/2026 (SEI 3158555)",
+    title: "OFÍCIO Nº 332/2026/COAPS/CGPCTP/DPCTP/SCDC/MinC",
+    subtitle: "Documento Original SEI nº 3158555 • Ministério da Cultura • 2 Páginas",
+    pages: [
+      "/previews/oficio/page-1.jpg",
+      "/previews/oficio/page-2.jpg",
+    ],
+    downloadUrl: "/SEI_3158555_Oficio_332_Anexo.pdf",
+    downloadFileName: "SEI_3158555_Oficio_332.pdf",
+    viewUrl: "https://drive.google.com/file/d/1xYsQX2YSEhPck1DA6HnI2DoAApNfBvHv/view?usp=sharing",
+  },
 ];
 
 const DOCUMENT_PREVIEWS: Record<string, string[]> = {
@@ -289,73 +347,91 @@ const PdfViewerModal = ({
   onClose, 
   url, 
   title,
-  docId
+  docId,
+  onOpenOficinas
 }: { 
   isOpen: boolean; 
   onClose: () => void; 
   url: string; 
   title: string;
   docId?: string;
+  onOpenOficinas?: (categoryId?: string) => void;
 }) => {
+  const [zoom, setZoom] = useState(100);
+  const [activeTermoDocKey, setActiveTermoDocKey] = useState<TermoAttachedDoc["key"]>("termo");
+
+  useEffect(() => {
+    if (isOpen) {
+      setZoom(100);
+      setActiveTermoDocKey("termo");
+    }
+  }, [isOpen, url, docId]);
+
   if (!isOpen) return null;
 
   const isOficio = isOficio332Doc(url, title, docId);
   const isPlanejamento = isPlanejamentoDoc(url, title, docId);
   const isTermoFomento = isTermoFomentoDoc(url, title, docId);
   const isSpecialDoc = isOficio || isPlanejamento || isTermoFomento;
-  const [zoom, setZoom] = useState(100);
-  const previewPages = getDocumentPreviewPages(url, title, docId);
+
+  const activeTermoDoc = isTermoFomento
+    ? (TERMO_FOMENTO_ATTACHED_DOCS.find((d) => d.key === activeTermoDocKey) || TERMO_FOMENTO_ATTACHED_DOCS[0])
+    : null;
+
+  const previewPages = activeTermoDoc
+    ? activeTermoDoc.pages
+    : getDocumentPreviewPages(url, title, docId);
   const driveInfo = parseDriveUrl(url);
   const isDrive = isDriveUrl(url);
   
-  const effectiveDownloadUrl = isPlanejamento
-    ? "/planejamento-do-projeto-2026.pdf"
-    : (isOficio 
-      ? "/SEI_3158555_Oficio_332.pdf" 
-      : (isTermoFomento
-        ? "/Transparencia_Termo_Fomento_998200_2026_Estrela_Guia.pdf"
-        : (driveInfo ? driveInfo.downloadUrl : url)));
-
-  const effectiveDownloadFileName = isPlanejamento
-    ? "Planejamento-do-Projeto-2026-Estrela-Guia.pdf"
-    : (isOficio 
-      ? "SEI_3158555_Oficio_332.pdf" 
-      : (isTermoFomento
-        ? "Transparencia_Termo_Fomento_998200_2026_Estrela_Guia.pdf"
-        : `${title.toLowerCase().replace(/[^a-z0-9]/g, '-')}.pdf`));
-
-  const effectiveViewUrl = isPlanejamento
-    ? "/planejamento-do-projeto-2026.pdf"
-    : (isOficio 
-      ? "/SEI_3158555_Oficio_332.pdf" 
-      : (isTermoFomento
-        ? "/Transparencia_Termo_Fomento_998200_2026_Estrela_Guia.pdf"
-        : (driveInfo ? driveInfo.viewUrl : url)));
-
-  const displayTitle = isPlanejamento
-    ? "PLANEJAMENTO DO PROJETO — 2026"
-    : (isOficio 
-      ? "OFÍCIO Nº 332/2026 - EMENDA PARLAMENTAR 2026" 
-      : (isTermoFomento
-        ? "TRANSPARÊNCIA – TERMO DE FOMENTO Nº 998200/2026"
-        : title));
-
-  const displaySubtitle = isPlanejamento
-    ? "Documento Oficial Transferegov • Ministério da Cultura • 36 Páginas"
-    : (isOficio 
-      ? "Documento Original SEI nº 3158555 • Ministério da Cultura • 2 Páginas" 
-      : (isTermoFomento
-        ? "Documento Oficial • Termo de Fomento nº 998200/2026 • Ministério da Cultura • 3 Páginas"
-        : (previewPages ? `Documento Original • ${previewPages.length} ${previewPages.length > 1 ? "Páginas" : "Página"}` : (isDrive ? "Google Drive • Documento Oficial" : "Documento Oficial • Moçambique Estrela Guia"))));
-
-  const displayUrl = driveInfo 
-    ? driveInfo.previewUrl 
-    : (isPlanejamento 
-      ? "/planejamento-do-projeto-2026.pdf" 
+  const effectiveDownloadUrl = activeTermoDoc
+    ? activeTermoDoc.downloadUrl
+    : (isPlanejamento
+      ? "/planejamento-do-projeto-2026.pdf"
       : (isOficio 
         ? "/SEI_3158555_Oficio_332.pdf" 
-        : (isTermoFomento
-          ? "/Transparencia_Termo_Fomento_998200_2026_Estrela_Guia.pdf"
+        : (driveInfo ? driveInfo.downloadUrl : url)));
+
+  const effectiveDownloadFileName = activeTermoDoc
+    ? activeTermoDoc.downloadFileName
+    : (isPlanejamento
+      ? "Planejamento-do-Projeto-2026-Estrela-Guia.pdf"
+      : (isOficio 
+        ? "SEI_3158555_Oficio_332.pdf" 
+        : `${title.toLowerCase().replace(/[^a-z0-9]/g, '-')}.pdf`));
+
+  const effectiveViewUrl = activeTermoDoc
+    ? activeTermoDoc.viewUrl
+    : (isPlanejamento
+      ? "/planejamento-do-projeto-2026.pdf"
+      : (isOficio 
+        ? "/SEI_3158555_Oficio_332.pdf" 
+        : (driveInfo ? driveInfo.viewUrl : url)));
+
+  const displayTitle = activeTermoDoc
+    ? activeTermoDoc.title
+    : (isPlanejamento
+      ? "PLANEJAMENTO DO PROJETO — 2026"
+      : (isOficio 
+        ? "OFÍCIO Nº 332/2026 - EMENDA PARLAMENTAR 2026" 
+        : title));
+
+  const displaySubtitle = activeTermoDoc
+    ? activeTermoDoc.subtitle
+    : (isPlanejamento
+      ? "Documento Oficial Transferegov • Ministério da Cultura • 36 Páginas"
+      : (isOficio 
+        ? "Documento Original SEI nº 3158555 • Ministério da Cultura • 2 Páginas" 
+        : (previewPages ? `Documento Original • ${previewPages.length} ${previewPages.length > 1 ? "Páginas" : "Página"}` : (isDrive ? "Google Drive • Documento Oficial" : "Documento Oficial • Moçambique Estrela Guia"))));
+
+  const displayUrl = activeTermoDoc
+    ? activeTermoDoc.downloadUrl
+    : (driveInfo 
+      ? driveInfo.previewUrl 
+      : (isPlanejamento 
+        ? "/planejamento-do-projeto-2026.pdf" 
+        : (isOficio 
+          ? "/SEI_3158555_Oficio_332.pdf" 
           : url)));
 
   return (
@@ -438,6 +514,47 @@ const PdfViewerModal = ({
           </div>
         </div>
 
+        {/* Multi-document tabs & Direct Workshops CTA inside Termo de Fomento 998200/2026 Modal */}
+        {isTermoFomento && (
+          <div className="px-4 sm:px-6 py-3.5 bg-[#151822] border-b border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+              {TERMO_FOMENTO_ATTACHED_DOCS.map((item) => {
+                const active = item.key === activeTermoDocKey;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setActiveTermoDocKey(item.key)}
+                    className={`px-3.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer border ${
+                      active
+                        ? "bg-primary text-black border-primary shadow-md shadow-primary/20"
+                        : "bg-white/[0.04] text-white/75 border-white/10 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    <FileText className="w-3.5 h-3.5 shrink-0" />
+                    <span>{item.tabLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {onOpenOficinas && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenOficinas();
+                }}
+                className="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-primary text-primary hover:text-black border border-primary/40 hover:border-primary text-[11px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer shadow-md"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Ir para as Oficinas ({TOTAL_OFICINAS_PHOTOS} Fotos)</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Document Viewer Frame - Only reading the sent original document */}
         <div className="flex-1 bg-[#0b0c10] relative flex flex-col min-h-0 overflow-y-auto p-4 sm:p-8">
           {previewPages ? (
@@ -451,13 +568,24 @@ const PdfViewerModal = ({
                       <span className="text-[10px] text-white/50">Leitura direta sem necessidade de download • {previewPages.length} Páginas</span>
                     </div>
                   </div>
-                  <a
-                    href={effectiveDownloadUrl}
-                    download={effectiveDownloadFileName}
-                    className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-xl bg-primary text-black font-black text-[11px] uppercase tracking-wider hover:bg-amber-400 transition-all shadow-md shrink-0 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" /> Baixar Arquivo Original
-                  </a>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {activeTermoDoc?.secondaryDownloadUrl && (
+                      <a
+                        href={activeTermoDoc.secondaryDownloadUrl}
+                        download={activeTermoDoc.secondaryDownloadFileName}
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] uppercase tracking-wider border border-white/10 transition-all cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5 text-primary" /> {activeTermoDoc.secondaryDownloadLabel || "Baixar PDF"}
+                      </a>
+                    )}
+                    <a
+                      href={effectiveDownloadUrl}
+                      download={effectiveDownloadFileName}
+                      className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-xl bg-primary text-black font-black text-[11px] uppercase tracking-wider hover:bg-amber-400 transition-all shadow-md shrink-0 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" /> Baixar Arquivo Original
+                    </a>
+                  </div>
                 </div>
               )}
               {previewPages.map((pageImg, idx) => (
@@ -554,16 +682,16 @@ const PdfViewerModal = ({
         <div className="px-6 py-3 bg-black/90 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/50">
           <span className="flex items-center gap-1.5">
             <Check className="w-3.5 h-3.5 text-emerald-400" />
-            {isOficio 
+            {isOficio || activeTermoDoc?.key === "oficio-332"
               ? "Documento Original Oficial — Ministério da Cultura / SEI nº 3158555" 
               : "Visualização do documento original oficial"}
           </span>
           <a 
             href={effectiveDownloadUrl} 
-            download={isOficio ? "SEI_3158555_Oficio_332.pdf" : `${title.toLowerCase().replace(/[^a-z0-9]/g, '-')}.pdf`}
+            download={effectiveDownloadFileName}
             className="text-primary hover:underline font-bold flex items-center gap-1"
           >
-            <Download className="w-3.5 h-3.5" /> Baixar cópia original em PDF &rarr;
+            <Download className="w-3.5 h-3.5" /> Baixar cópia original &rarr;
           </a>
         </div>
       </motion.div>
@@ -1411,22 +1539,28 @@ const AboutSection = ({ onOpenImpactReport }: { onOpenImpactReport: () => void }
   );
 };
 
-const ProjectsSection = () => {
+const ProjectsSection = ({ onOpenOficinas }: { onOpenOficinas: (categoryId?: string) => void }) => {
   const projects = [
     { 
+      id: "pro-mirim",
       title: "Pró-Mirim Estrela Guia", 
       desc: "Iniciativa voltada para crianças e adolescentes. Formação cultural, percussão e cidadania focada na sucessão das tradições.",
-      image: SITE_IMAGES.projetoProMirim
+      image: SITE_IMAGES.projetoProMirim,
+      isOficinas: false
     },
     { 
+      id: "oficinas-criativas",
       title: "Oficinas Criativas", 
       desc: "Dança (Afro/Street), Percussão, Artesanato, Grafite, Culinária, Zumba, Balé, Cavaco, Violão, Barbeiro, Contação de História, Capoeira e Projeto 60+ Canto Coral.",
-      image: SITE_IMAGES.projetoOficinas
+      image: SITE_IMAGES.projetoOficinas,
+      isOficinas: true
     },
     { 
+      id: "maos-amigas",
       title: "Mãos Amigas (Social)", 
       desc: "Apoio emergencial com doação de leite, fraldas geriátricas, cestas básicas e itens essenciais para comunidades vulneráveis.",
-      image: SITE_IMAGES.projetoMaosAmigas
+      image: SITE_IMAGES.projetoMaosAmigas,
+      isOficinas: false
     }
   ];
 
@@ -1439,28 +1573,48 @@ const ProjectsSection = () => {
       </div>
 
       <div className="grid md:grid-cols-3 gap-12">
-        {projects.map((p, i) => (
+        {projects.map((p) => (
           <motion.div 
             key={p.title}
             whileHover={{ y: -10 }}
-            className="group"
+            onClick={p.isOficinas ? () => onOpenOficinas() : undefined}
+            className={`group ${p.isOficinas ? "cursor-pointer" : ""}`}
           >
-            <div className="relative h-[450px] rounded-[2.5rem] overflow-hidden border border-white/5 mb-8">
+            <div className={`relative h-[450px] rounded-[2.5rem] overflow-hidden border mb-8 transition-all ${p.isOficinas ? "border-primary/40 group-hover:border-primary shadow-xl shadow-primary/10" : "border-white/5"}`}>
               <img 
                 src={p.image} 
                 className="w-full h-full object-cover grayscale brightness-50 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700" 
                 alt={p.title}
                 referrerPolicy="no-referrer"
               />
-              <div className="absolute inset-0 bg-linear-to-t from-black via-black/20 to-transparent" />
-              <div className="absolute top-6 right-6">
+              <div className="absolute inset-0 bg-linear-to-t from-black via-black/30 to-transparent" />
+              <div className="absolute top-6 left-6 right-6 flex items-center justify-between gap-2">
+                {p.isOficinas ? (
+                  <span className="bg-black/80 backdrop-blur-md text-primary border border-primary/40 text-[10px] font-black uppercase tracking-widest px-3.5 py-2 rounded-full shadow-lg">
+                    5 Pastas • {TOTAL_OFICINAS_PHOTOS} Fotos
+                  </span>
+                ) : <span />}
                 <span className="bg-primary text-black text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-full shadow-lg">
                   100% GRATUITO
                 </span>
               </div>
-              <div className="absolute bottom-10 left-10 right-10">
-                 <h3 className="text-3xl font-black mb-3">{p.title}</h3>
-                 <p className="text-white/60 text-sm leading-relaxed mb-6">{p.desc}</p>
+              <div className="absolute bottom-8 left-8 right-8">
+                 <h3 className="text-3xl font-black mb-3 group-hover:text-primary transition-colors">{p.title}</h3>
+                 <p className="text-white/70 text-sm leading-relaxed mb-5">{p.desc}</p>
+                 {p.isOficinas && (
+                   <button
+                     type="button"
+                     onClick={(e) => {
+                       e.stopPropagation();
+                       onOpenOficinas();
+                     }}
+                     className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-amber-400 text-black font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/30 transition-all group-hover:scale-105 cursor-pointer"
+                   >
+                     <Eye className="w-4 h-4" />
+                     <span>Ver Fotos das Oficinas</span>
+                     <ChevronRight className="w-4 h-4" />
+                   </button>
+                 )}
               </div>
             </div>
           </motion.div>
@@ -1470,29 +1624,38 @@ const ProjectsSection = () => {
       <div className="mt-24 max-w-7xl mx-auto">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           {[
-            { label: "Dança Afro", icon: "🎭" },
-            { label: "Percussão", icon: "🥁" },
+            { label: "Oficina de Trança", icon: "✨", categoryId: "tranca" },
+            { label: "Confecção de Coroas", icon: "👑", categoryId: "coroas" },
+            { label: "Percussão", icon: "🥁", categoryId: "percussao" },
+            { label: "Barbeiro Afro", icon: "✂️", categoryId: "barbeiro" },
+            { label: "Festa do Congado", icon: "🎭", categoryId: "festa-congado" },
+            { label: "Dança Afro", icon: "💃" },
             { label: "Street Dance", icon: "🕺" },
             { label: "Grafite", icon: "🎨" },
             { label: "Culinária", icon: "🍲" },
             { label: "Zumba", icon: "⚡" },
             { label: "Balé", icon: "🩰" },
             { label: "Violão", icon: "🎸" },
-            { label: "Barbeiro", icon: "✂️" },
             { label: "Histórias", icon: "📚" },
             { label: "Capoeira", icon: "🥋" },
             { label: "60+ Coral", icon: "🎶" }
-          ].map((skill, i) => (
-            <motion.div 
+          ].map((skill) => (
+            <motion.button 
               key={skill.label}
+              type="button"
+              onClick={() => onOpenOficinas(skill.categoryId)}
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
-              whileHover={{ scale: 1.05, backgroundColor: "rgba(255,165,0,0.1)" }}
-              className="p-6 rounded-2xl border border-white/5 bg-white/[0.02] text-center transition-all cursor-default"
+              whileHover={{ scale: 1.05, backgroundColor: "rgba(255,165,0,0.12)" }}
+              className={`p-6 rounded-2xl border text-center transition-all cursor-pointer ${
+                skill.categoryId
+                  ? "border-primary/30 bg-primary/[0.05] hover:border-primary"
+                  : "border-white/5 bg-white/[0.02]"
+              }`}
             >
               <div className="text-2xl mb-2">{skill.icon}</div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-white/60">{skill.label}</span>
-            </motion.div>
+              <span className={`text-[10px] font-black uppercase tracking-widest ${skill.categoryId ? "text-primary" : "text-white/60"}`}>{skill.label}</span>
+            </motion.button>
           ))}
         </div>
       </div>
@@ -3638,6 +3801,14 @@ export default function EstrelaGuiaSite() {
 
   const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
   const [isDocManagerOpen, setIsDocManagerOpen] = useState(false);
+  const [isOficinasOpen, setIsOficinasOpen] = useState(false);
+  const [oficinasCategoryId, setOficinasCategoryId] = useState<string | undefined>(undefined);
+
+  const handleOpenOficinas = (categoryId?: string) => {
+    setActivePdf(null);
+    setOficinasCategoryId(categoryId);
+    setIsOficinasOpen(true);
+  };
 
   const handleSaveDocs = async (newDocs: TransparencyDoc[]) => {
     const saved = await saveTransparencyDocumentsToCloud(newDocs);
@@ -3689,7 +3860,7 @@ export default function EstrelaGuiaSite() {
               <Features />
               <AboutSection onOpenImpactReport={() => setIsImpactReportOpen(true)} />
               <CounterSection />
-              <ProjectsSection />
+              <ProjectsSection onOpenOficinas={handleOpenOficinas} />
               <VideoSection />
               <UpcomingEventsSection />
               <Gallery onOpenGallery={(id) => setSelectedGalleryId(id)} />
@@ -3730,6 +3901,12 @@ export default function EstrelaGuiaSite() {
         url={activePdf?.url || ""} 
         title={activePdf?.title || ""} 
         docId={activePdf?.docId}
+        onOpenOficinas={handleOpenOficinas}
+      />
+      <OficinasModal
+        isOpen={isOficinasOpen}
+        onClose={() => setIsOficinasOpen(false)}
+        initialCategoryId={oficinasCategoryId}
       />
       <LightboxModal 
         selectedGalleryId={selectedGalleryId} 
