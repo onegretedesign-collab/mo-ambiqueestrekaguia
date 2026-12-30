@@ -1569,7 +1569,10 @@ const ProjectsSection = ({ onOpenOficinas }: { onOpenOficinas: (categoryId?: str
     <section id="projetos" className="py-20 sm:py-32 px-4 sm:px-6 bg-[#030303] overflow-hidden">
       <div className="max-w-7xl mx-auto text-center mb-12 sm:mb-20">
         <span className="text-primary text-[10px] font-black uppercase tracking-[0.35em] sm:tracking-[0.4em] mb-3 sm:mb-4 block">Frentes de Atuação</span>
-        <h2 className="text-[22px] sm:text-4xl md:text-6xl font-black mb-5 sm:mb-6 leading-tight max-w-full break-words text-balance">AÇÕES QUE TRANSFORMAM</h2>
+        <h2 className="text-4xl sm:text-5xl md:text-6xl font-black mb-5 sm:mb-6 leading-[1.05] text-center uppercase">
+          <span className="block">NOSSAS</span>
+          <span className="block">AÇÕES</span>
+        </h2>
         <div className="w-24 h-1 bg-primary mx-auto" />
       </div>
 
