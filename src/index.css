@@ -16,7 +16,6 @@
 @layer base {
   html,
   body {
-    overflow-x: hidden;
     overflow-x: clip;
     overscroll-behavior-x: none;
     max-width: 100%;
@@ -24,7 +23,6 @@
   }
 
   #root {
-    overflow-x: hidden;
     overflow-x: clip;
     max-width: 100%;
     width: 100%;

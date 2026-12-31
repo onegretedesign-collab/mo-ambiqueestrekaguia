@@ -37,6 +37,7 @@ import {
   Eye
 } from "lucide-react";
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { subscribeToComments, addComment, type Comment } from "../services/commentService";
 import { subscribeToEvents, type Event } from "../services/eventService";
 import { DocumentManagerModal } from "./DocumentManagerModal";
@@ -3104,29 +3105,20 @@ const FloatingDonationButton = ({
   onOpen: () => void;
   hidden?: boolean;
 }) => {
-  return (
-    <AnimatePresence>
-      {!hidden && (
-        <motion.button
-          type="button"
-          initial={{ scale: 0.85, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.85, opacity: 0 }}
-          whileHover={{ scale: 1.06 }}
-          whileTap={{ scale: 0.94 }}
-          onClick={onOpen}
-          aria-label="Doar Agora"
-          title="Doar Agora"
-          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] md:bottom-8 md:right-8 z-40 w-12 h-12 p-0 md:w-auto md:h-14 md:min-w-[56px] md:px-4 bg-primary hover:bg-orange-500 text-black rounded-full shadow-[0_8px_28px_rgba(255,119,0,0.45)] ring-2 ring-black/60 flex items-center justify-center group cursor-pointer transition-colors"
-          id="floating-donation-btn"
-        >
-          <Heart className="w-5 h-5 md:w-6 md:h-6 fill-current shrink-0 transition-transform group-hover:scale-110" />
-          <span className="hidden md:inline-block max-w-0 md:group-hover:max-w-[110px] md:group-hover:ml-2.5 transition-all duration-300 overflow-hidden whitespace-nowrap font-black uppercase text-[10px] tracking-widest">
-            Doar Agora
-          </span>
-        </motion.button>
-      )}
-    </AnimatePresence>
+  if (hidden || typeof document === "undefined") return null;
+
+  return createPortal(
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label="Doar Agora"
+      title="Doar Agora"
+      className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] md:bottom-8 md:right-8 z-40 w-12 h-12 md:w-14 md:h-14 p-0 bg-primary hover:bg-orange-500 text-black rounded-full shadow-[0_8px_28px_rgba(255,119,0,0.45)] ring-2 ring-black/60 flex items-center justify-center cursor-pointer transition-colors"
+      id="floating-donation-btn"
+    >
+      <Heart className="w-5 h-5 md:w-6 md:h-6 fill-current shrink-0" />
+    </button>,
+    document.body
   );
 };
 
